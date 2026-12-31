@@ -10,7 +10,7 @@
     />
     <meta
       name="keywords"
-      content="دونگ گو, اپلیکیشن دونگ, حساب کتاب گروهی, مدیریت مالی شخصی, ثبت صوتی هزینه, تقسیم دونگ سفر, تسویه حساب بهینه, جایگزین اسپلیت وایز فارسی, DONG-GO, تانجی"
+      content="دونگ گو, دونگ سنج آنلاین, محاسبه دونگ سفر, اپلیکیشن دونگ, حساب کتاب گروهی, مدیریت مالی شخصی, ثبت صوتی هزینه, تقسیم دونگ سفر, تسویه حساب بهینه, جایگزین اسپلیت وایز فارسی, DONG-GO, تانجی"
     />
     <meta name="author" content="TANGIE | تانجی" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
@@ -552,6 +552,113 @@
           display: none;
         }
       }
+
+      /* Interactive SEO Dong Calculator */
+      .calc-box {
+        background: var(--surface);
+        border: 1px solid #fed7aa;
+        border-radius: 28px;
+        padding: 28px;
+        box-shadow: var(--shadow);
+        display: grid;
+        grid-template-columns: 1.08fr 0.92fr;
+        gap: 24px;
+      }
+
+      .calc-rows {
+        display: grid;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+
+      .calc-row {
+        display: grid;
+        grid-template-columns: 1.1fr 1fr auto;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .calc-input {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1px solid var(--line);
+        background: #f8fafc;
+        font-family: inherit;
+        font-size: 0.9rem;
+        color: var(--ink);
+        outline: none;
+      }
+
+      .calc-input:focus {
+        border-color: var(--orange);
+        background: #fff;
+      }
+
+      .calc-del {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        border: 1px solid #fecdd3;
+        background: #fff1f2;
+        color: #e11d48;
+        cursor: pointer;
+        font-weight: 900;
+        font-size: 1rem;
+      }
+
+      .calc-result {
+        background: #0f172a;
+        color: #fff;
+        border-radius: 22px;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 14px;
+      }
+
+      .calc-kpis {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .calc-kpi {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 14px;
+        padding: 12px;
+      }
+
+      .calc-kpi span {
+        display: block;
+        font-size: 0.74rem;
+        color: #94a3b8;
+      }
+
+      .calc-kpi strong {
+        font-size: 1.05rem;
+        color: #fb923c;
+      }
+
+      .calc-transfer {
+        background: rgba(16, 185, 129, 0.12);
+        border: 1px solid rgba(16, 185, 129, 0.25);
+        border-radius: 12px;
+        padding: 9px 12px;
+        font-size: 0.85rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+      }
+
+      @media (max-width: 900px) {
+        .calc-box {
+          grid-template-columns: 1fr;
+        }
+      }
     </style>
   </head>
   <body>
@@ -572,6 +679,7 @@
         </a>
 
         <nav class="nav-links" aria-label="منوی اصلی">
+          <a href="#calculator">دونگ‌سنج آنلاین</a>
           <a href="#features">امکانات</a>
           <a href="#how">نحوه کار</a>
           <a href="#faq">سوالات متداول</a>
@@ -595,7 +703,7 @@
           </p>
           <div class="hero-actions">
             <a href="/app.html" class="btn btn-primary">شروع رایگان در مرورگر</a>
-            <a href="#features" class="btn btn-secondary">مشاهده امکانات</a>
+            <a href="#calculator" class="btn btn-secondary">تست سریع دونگ‌سنج</a>
           </div>
           <div class="trust-row">
             <span>🔒 ذخیره‌سازی خصوصی روی دستگاه شما</span>
@@ -621,6 +729,47 @@
             <div class="split-row"><span>سهم رضا (۵۰ تومن کمتر)</span><span>۱۱۶,۶۶۶ تومان</span></div>
           </div>
         </aside>
+      </section>
+
+      <section id="calculator" class="container section">
+        <div class="section-head">
+          <h2>دونگ‌سنج آنلاین و رایگان (بدون نیاز به ثبت‌نام)</h2>
+          <p>اسم بچه‌ها و مبلغی که هر نفر پرداخت کرده را وارد کنید تا همین‌جا کمترین تعداد کارت‌به‌کارت را حساب کنیم.</p>
+        </div>
+
+        <div class="calc-box">
+          <div>
+            <div style="font-weight:900;font-size:0.95rem;margin-bottom:10px;">اعضا و پرداختی هر نفر (تومان)</div>
+            <div id="calc-rows" class="calc-rows"></div>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;">
+              <button type="button" id="calc-add-btn" class="btn btn-secondary" style="padding:10px 16px;font-size:0.86rem;">+ افزودن نفر جدید</button>
+              <button type="button" id="calc-reset-btn" class="btn btn-secondary" style="padding:10px 16px;font-size:0.86rem;">مثال سفر شمال</button>
+            </div>
+          </div>
+
+          <div class="calc-result">
+            <div>
+              <div class="calc-kpis">
+                <div class="calc-kpi">
+                  <span>جمع کل هزینه‌ها</span>
+                  <strong id="calc-total">۰ تومان</strong>
+                </div>
+                <div class="calc-kpi">
+                  <span>سهم هر نفر</span>
+                  <strong id="calc-share" style="color:#34d399;">۰ تومان</strong>
+                </div>
+              </div>
+
+              <div style="font-size:0.8rem;color:#cbd5e1;font-weight:800;margin:14px 0 8px;">پیشنهاد بهینه تسویه حساب:</div>
+              <div id="calc-transfers" style="display:grid;gap:8px;"></div>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button type="button" id="calc-copy-btn" class="btn btn-primary" style="flex:1;padding:10px 14px;font-size:0.85rem;">کپی متن گزارش</button>
+              <a href="/app.html" class="btn btn-secondary" style="flex:1;padding:10px 14px;font-size:0.85rem;color:#0f172a;">ذخیره در اپلیکیشن</a>
+            </div>
+          </div>
+        </div>
       </section>
 
       <section id="features" class="container section">
@@ -733,5 +882,162 @@
         </div>
       </div>
     </footer>
+
+    <script>
+      (function () {
+        const defaultPeople = [
+          { name: 'خودم', paid: 1800000 },
+          { name: 'علی', paid: 640000 },
+          { name: 'رضا', paid: 0 },
+          { name: 'سارا', paid: 200000 },
+        ];
+        let people = defaultPeople.map((p) => ({ ...p }));
+
+        const rowsEl = document.getElementById('calc-rows');
+        const totalEl = document.getElementById('calc-total');
+        const shareEl = document.getElementById('calc-share');
+        const transfersEl = document.getElementById('calc-transfers');
+        const copyBtn = document.getElementById('calc-copy-btn');
+
+        function fmt(n) {
+          return Math.round(n || 0).toLocaleString('fa-IR');
+        }
+
+        function computeTransfers() {
+          const total = people.reduce((s, p) => s + (Number(p.paid) || 0), 0);
+          const count = people.length || 1;
+          const share = total / count;
+          const debtors = [];
+          const creditors = [];
+          people.forEach((p, idx) => {
+            const label = (p.name || 'نفر ' + (idx + 1)).trim();
+            const bal = (Number(p.paid) || 0) - share;
+            if (bal < -10) debtors.push({ name: label, amount: Math.abs(bal) });
+            else if (bal > 10) creditors.push({ name: label, amount: bal });
+          });
+          const transfers = [];
+          while (debtors.length && creditors.length) {
+            debtors.sort((a, b) => b.amount - a.amount);
+            creditors.sort((a, b) => b.amount - a.amount);
+            const d = debtors[0];
+            const c = creditors[0];
+            const amt = Math.min(d.amount, c.amount);
+            transfers.push({ from: d.name, to: c.name, amount: Math.round(amt) });
+            d.amount -= amt;
+            c.amount -= amt;
+            if (d.amount <= 10) debtors.shift();
+            if (c.amount <= 10) creditors.shift();
+          }
+          return { total, share, transfers };
+        }
+
+        function renderResults() {
+          const { total, share, transfers } = computeTransfers();
+          totalEl.textContent = fmt(total) + ' تومان';
+          shareEl.textContent = fmt(share) + ' تومان';
+          transfersEl.innerHTML = '';
+          if (!transfers.length) {
+            const empty = document.createElement('div');
+            empty.className = 'calc-transfer';
+            empty.textContent = 'همه حساب‌ها صاف و تسویه است!';
+            transfersEl.appendChild(empty);
+            return;
+          }
+          transfers.forEach((tr) => {
+            const row = document.createElement('div');
+            row.className = 'calc-transfer';
+            const left = document.createElement('span');
+            left.textContent = tr.from + ' ← ' + tr.to;
+            const right = document.createElement('strong');
+            right.style.color = '#6ee7b7';
+            right.textContent = fmt(tr.amount) + ' تومان';
+            row.appendChild(left);
+            row.appendChild(right);
+            transfersEl.appendChild(row);
+          });
+        }
+
+        function renderRows() {
+          rowsEl.innerHTML = '';
+          people.forEach((p, idx) => {
+            const row = document.createElement('div');
+            row.className = 'calc-row';
+
+            const nameInput = document.createElement('input');
+            nameInput.className = 'calc-input';
+            nameInput.placeholder = 'نام عضو';
+            nameInput.value = p.name;
+            nameInput.addEventListener('input', (e) => {
+              people[idx].name = e.target.value;
+              renderResults();
+            });
+
+            const paidInput = document.createElement('input');
+            paidInput.className = 'calc-input';
+            paidInput.type = 'number';
+            paidInput.min = '0';
+            paidInput.placeholder = 'مبلغ پرداختی';
+            paidInput.value = p.paid;
+            paidInput.addEventListener('input', (e) => {
+              people[idx].paid = Math.max(0, Number(e.target.value) || 0);
+              renderResults();
+            });
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'calc-del';
+            delBtn.textContent = '×';
+            delBtn.title = 'حذف';
+            delBtn.disabled = people.length <= 2;
+            delBtn.addEventListener('click', () => {
+              if (people.length <= 2) return;
+              people.splice(idx, 1);
+              renderRows();
+              renderResults();
+            });
+
+            row.appendChild(nameInput);
+            row.appendChild(paidInput);
+            row.appendChild(delBtn);
+            rowsEl.appendChild(row);
+          });
+          renderResults();
+        }
+
+        document.getElementById('calc-add-btn').addEventListener('click', () => {
+          people.push({ name: 'نفر ' + (people.length + 1), paid: 0 });
+          renderRows();
+        });
+
+        document.getElementById('calc-reset-btn').addEventListener('click', () => {
+          people = defaultPeople.map((p) => ({ ...p }));
+          renderRows();
+        });
+
+        copyBtn.addEventListener('click', async () => {
+          const { total, share, transfers } = computeTransfers();
+          const lines = [
+            '📊 محاسبه دونگ آنلاین با دونگ‌گو',
+            '💰 جمع کل: ' + fmt(total) + ' تومان',
+            '👤 سهم هر نفر: ' + fmt(share) + ' تومان',
+            '────────────────────',
+          ];
+          if (!transfers.length) lines.push('✅ همه حساب‌ها صاف است!');
+          else transfers.forEach((tr) => lines.push('• ' + tr.from + ' ← ' + tr.to + ': ' + fmt(tr.amount) + ' تومان'));
+          lines.push('────────────────────');
+          lines.push('محاسبه رایگان: https://donggo.tangie.ai/');
+          try {
+            await navigator.clipboard.writeText(lines.join('\n'));
+            const prev = copyBtn.textContent;
+            copyBtn.textContent = 'کپی شد! ✅';
+            setTimeout(() => (copyBtn.textContent = prev), 2000);
+          } catch {
+            // ignore
+          }
+        });
+
+        renderRows();
+      })();
+    </script>
   </body>
 </html>

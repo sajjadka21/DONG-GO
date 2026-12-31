@@ -46,6 +46,11 @@ import {
   Search,
   Building2,
   Phone,
+  Sparkles,
+  Trophy,
+  Flame,
+  ChevronRight,
+  ChevronLeft,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -480,6 +485,107 @@ function detectBankFromCard(raw) {
   return found ? found.name : '';
 }
 
+const GROUP_TEMPLATES = [
+  {
+    id: 'trip',
+    name: 'سفر',
+    emoji: '🌲',
+    defaultTitle: 'سفر آخر هفته',
+    desc: 'ویلا، بنزین، شام و خرید مسیر',
+    presets: [
+      { label: 'اجاره ویلا / اقامت', amount: 1500000, category: 'سفر' },
+      { label: 'بنزین و عوارض', amount: 300000, category: 'رفت‌وآمد' },
+      { label: 'شام گروهی', amount: 650000, category: 'غذا' },
+      { label: 'تنقلات مسیر', amount: 220000, category: 'خرید خونه' },
+    ],
+  },
+  {
+    id: 'roommates',
+    name: 'هم‌خانه',
+    emoji: '🏠',
+    defaultTitle: 'خرج خونه',
+    desc: 'اجاره، سوپرمارکت، اینترنت و قبض',
+    presets: [
+      { label: 'سوپرمارکت هفته', amount: 480000, category: 'خرید خونه' },
+      { label: 'اینترنت و قبض', amount: 350000, category: 'عمومی' },
+      { label: 'نان و لبنیات', amount: 120000, category: 'غذا' },
+      { label: 'شوینده و نظافت', amount: 200000, category: 'خرید خونه' },
+    ],
+  },
+  {
+    id: 'university',
+    name: 'دانشگاه',
+    emoji: '🎓',
+    defaultTitle: 'اکیپ دانشگاه',
+    desc: 'جزوه، کافه، سلف و اسنپ',
+    presets: [
+      { label: 'جزوه و کپی', amount: 95000, category: 'عمومی' },
+      { label: 'ناهار سلف / بوفه', amount: 160000, category: 'غذا' },
+      { label: 'کافه بین کلاس', amount: 240000, category: 'کافه' },
+      { label: 'اسنپ مشترک', amount: 110000, category: 'رفت‌وآمد' },
+    ],
+  },
+  {
+    id: 'office',
+    name: 'خرج شرکت',
+    emoji: '💼',
+    defaultTitle: 'تیم شرکت',
+    desc: 'ناهار تیم، چای، تولد همکار',
+    presets: [
+      { label: 'ناهار تیمی', amount: 720000, category: 'غذا' },
+      { label: 'چای و تنقلات', amount: 180000, category: 'کافه' },
+      { label: 'کادو همکار', amount: 500000, category: 'تفریح' },
+      { label: 'پیک / تاکسی', amount: 140000, category: 'رفت‌وآمد' },
+    ],
+  },
+  {
+    id: 'birthday',
+    name: 'تولد',
+    emoji: '🎂',
+    defaultTitle: 'جشن تولد',
+    desc: 'کیک، هدیه مشترک، تزئینات و شام',
+    presets: [
+      { label: 'کیک تولد', amount: 550000, category: 'غذا' },
+      { label: 'هدیه مشترک', amount: 1200000, category: 'تفریح' },
+      { label: 'بادکنک و تزئین', amount: 280000, category: 'خرید خونه' },
+      { label: 'نوشیدنی و فینگرفود', amount: 460000, category: 'کافه' },
+    ],
+  },
+];
+
+const CHALLENGE_TEMPLATES = [
+  {
+    id: 'ch-21',
+    emoji: '🔥',
+    title: 'چالش ۲۱ روزه پس‌انداز',
+    target: 1050000,
+    stepAmount: 50000,
+    totalSteps: 21,
+    stepLabel: 'روز',
+    desc: 'هر روز فقط ۵۰ هزار تومان کنار بگذارید',
+  },
+  {
+    id: 'ch-52',
+    emoji: '🏆',
+    title: 'چالش ۵۲ هفته‌ای',
+    target: 5200000,
+    stepAmount: 100000,
+    totalSteps: 52,
+    stepLabel: 'هفته',
+    desc: 'هفته‌ای ۱۰۰ هزار تومان برای پس‌انداز سالانه',
+  },
+  {
+    id: 'ch-emerg',
+    emoji: '🛡️',
+    title: 'صندوق اضطراری سریع',
+    target: 3000000,
+    stepAmount: 300000,
+    totalSteps: 10,
+    stepLabel: 'مرحله',
+    desc: '۱۰ مرحله ۳۰۰ هزار تومانی تا امنیت مالی',
+  },
+];
+
 const CATEGORIES = ['غذا', 'کافه', 'رفت‌وآمد', 'خرید خونه', 'تفریح', 'سفر', 'عمومی'];
 const PIE_COLORS = ['#F97316', '#10B981', '#3B82F6', '#8B5CF6', '#EC4899', '#F59E0B', '#64748B'];
 const STORAGE_KEY = 'donggo_tangie_v3';
@@ -895,6 +1001,10 @@ export default function App() {
   const [contactNote, setContactNote] = useState('');
   const [showAddGroupModal, setShowAddGroupModal] = useState(false);
   const [newGroupName, setNewGroupName] = useState('');
+  const [selectedGroupTemplateId, setSelectedGroupTemplateId] = useState('trip');
+  const [showChallengeModal, setShowChallengeModal] = useState(false);
+  const [showWrappedModal, setShowWrappedModal] = useState(false);
+  const [wrappedSlide, setWrappedSlide] = useState(0);
 
   const [showAddShortcut, setShowAddShortcut] = useState(false);
   const [newScLabel, setNewScLabel] = useState('');
@@ -1210,9 +1320,51 @@ export default function App() {
   };
 
   const handleDepositGoal = (goalId, depositAmt = 500000) => {
-    setSavingsGoals((prev) => prev.map((g) => (g.id === goalId ? { ...g, saved: Math.min(g.target, g.saved + depositAmt) } : g)));
+    let completedTitle = '';
+    setSavingsGoals((prev) =>
+      prev.map((g) => {
+        if (g.id !== goalId) return g;
+        const nextSaved = Math.min(g.target, g.saved + depositAmt);
+        const nextStep = g.totalSteps ? Math.min(g.totalSteps, (g.completedSteps || 0) + 1) : undefined;
+        if (nextSaved >= g.target && g.saved < g.target) completedTitle = g.title;
+        return {
+          ...g,
+          saved: nextSaved,
+          ...(g.totalSteps ? { completedSteps: nextStep } : {}),
+        };
+      })
+    );
     setAccounts((prev) => prev.map((a, idx) => (idx === 0 ? { ...a, balance: Math.max(0, a.balance - depositAmt) } : a)));
-    showToast(`${formatToman(depositAmt)} تومان به قلک واریز شد!`);
+    if (completedTitle) {
+      showToast(`🎉 تبریک! هدف «${completedTitle}» با موفقیت ۱۰۰٪ تکمیل شد!`);
+    } else {
+      showToast(`${formatToman(depositAmt)} تومان به قلک واریز شد!`);
+    }
+  };
+
+  const handleStartChallenge = (tpl) => {
+    if (savingsGoals.some((g) => g.title === tpl.title)) {
+      showToast(`«${tpl.title}» از قبل در قلک‌های شما فعال است.`, 'info');
+      setShowChallengeModal(false);
+      return;
+    }
+    setSavingsGoals((prev) => [
+      {
+        id: `ch-${Date.now()}`,
+        emoji: tpl.emoji,
+        title: tpl.title,
+        saved: 0,
+        target: tpl.target,
+        stepAmount: tpl.stepAmount,
+        totalSteps: tpl.totalSteps,
+        completedSteps: 0,
+        stepLabel: tpl.stepLabel,
+        isChallenge: true,
+      },
+      ...prev,
+    ]);
+    setShowChallengeModal(false);
+    showToast(`${tpl.emoji} «${tpl.title}» شروع شد! اولین تیک را امروز بزنید.`);
   };
 
   const handleAddGoal = () => {
@@ -1231,12 +1383,16 @@ export default function App() {
   };
 
   const handleAddGroup = () => {
-    if (!newGroupName.trim()) return;
+    const tpl = GROUP_TEMPLATES.find((t) => t.id === selectedGroupTemplateId);
+    const title = newGroupName.trim() || tpl?.defaultTitle || '';
+    if (!title) return;
     const grp = {
       id: `grp-${Date.now()}`,
-      name: newGroupName.trim(),
-      emoji: '✨',
-      members: [{ id: 'u-me', name: 'خودم', cardNumber: '۶۲۱۹-۸۶۱۹-۴۴۱۰-۱۲۳۴' }],
+      name: title,
+      emoji: tpl?.emoji || '✨',
+      templateId: tpl?.id || '',
+      presets: tpl?.presets || [],
+      members: [{ id: 'u-me', name: 'خودم', cardNumber: '۶۲۱۹-۸۶۱۹-۴۴۱۰-۱۲۳۴', bankName: 'بلوبانک' }],
       expenses: [],
       settlements: [],
     };
@@ -1244,7 +1400,7 @@ export default function App() {
     setActiveGroupId(grp.id);
     setNewGroupName('');
     setShowAddGroupModal(false);
-    showToast(`گروه «${grp.name}» ساخته شد.`);
+    showToast(`گروه «${grp.name}» با قالب ${tpl?.name || 'سفارشی'} ساخته شد.`);
   };
 
   const openNewContactModal = () => {
@@ -1853,6 +2009,7 @@ export default function App() {
                     <div className="flex flex-wrap gap-2">
                       <button onClick={() => setShowSmartModal(true)} className="bg-white text-slate-900 hover:bg-orange-50 font-black text-xs px-4 py-3 rounded-2xl flex items-center gap-2 shadow"><SmartWaveIcon className="w-4 h-4 text-orange-500" /><span>ثبت صوتی / متنی</span></button>
                       <button onClick={() => openManualDraft('personal')} className="bg-white/15 hover:bg-white/25 text-white font-bold text-xs px-4 py-3 rounded-2xl flex items-center gap-1.5 backdrop-blur"><Plus className="w-4 h-4" /><span>ثبت دستی</span></button>
+                      <button onClick={() => { setWrappedSlide(0); setShowWrappedModal(true); }} className="bg-amber-400/20 hover:bg-amber-400/30 border border-amber-300/30 text-amber-100 font-bold text-xs px-4 py-3 rounded-2xl flex items-center gap-1.5 backdrop-blur"><Sparkles className="w-4 h-4 text-amber-300" /><span>گزارش ماهانه من</span></button>
                     </div>
                   </div>
                 </div>
@@ -2039,6 +2196,31 @@ export default function App() {
                       <button onClick={() => openManualDraft('group')} className={`${theme.secondaryBtn} text-xs font-bold px-3 py-1.5 rounded-xl flex items-center gap-1`}><Plus className="w-3.5 h-3.5" /><span>دستی</span></button>
                     </div>
                   </div>
+                  {Array.isArray(activeGroup.presets) && activeGroup.presets.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <span className={`text-[10px] font-bold ${theme.textMuted}`}>ثبت سریع قالب {activeGroup.emoji}:</span>
+                      {activeGroup.presets.map((p, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() =>
+                            setDraftEntry({
+                              mode: 'group',
+                              groupId: activeGroup.id,
+                              payerId: 'u-me',
+                              totalAmount: p.amount,
+                              category: p.category,
+                              description: p.label,
+                              splits: calculateExactSplits(p.amount, activeGroup.members.map((m) => m.id)),
+                            })
+                          }
+                          className={`text-[11px] font-bold px-2.5 py-1 rounded-xl ${theme.subCard} hover:border-orange-400 transition`}
+                        >
+                          + {p.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   <div className="space-y-2.5">
                     {activeGroup.expenses.map((exp) => {
                       const payer = getGroupMember(activeGroup, exp.payerId);
@@ -2141,9 +2323,12 @@ export default function App() {
                   </div>
 
                   <div className={`${theme.card} p-5 space-y-3`}>
-                    <div className="flex items-center justify-between">
-                      <h3 className={`text-sm font-black ${theme.textMain} flex items-center gap-1.5`}><PiggyBank className="w-4 h-4 text-orange-500" /><span>قلک‌های پس‌انداز</span></h3>
-                      <button onClick={() => setShowAddGoal((v) => !v)} className={`${theme.accentSoft} text-xs font-bold px-2.5 py-1 rounded-xl`}>+ قلک جدید</button>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className={`text-sm font-black ${theme.textMain} flex items-center gap-1.5`}><PiggyBank className="w-4 h-4 text-orange-500" /><span>قلک‌های پس‌انداز و چالش‌ها</span></h3>
+                      <div className="flex items-center gap-1.5">
+                        <button onClick={() => setShowChallengeModal(true)} className="bg-amber-500/15 text-amber-600 text-xs font-bold px-2.5 py-1 rounded-xl flex items-center gap-1"><Flame className="w-3.5 h-3.5" /><span>چالش ۲۱ / ۵۲</span></button>
+                        <button onClick={() => setShowAddGoal((v) => !v)} className={`${theme.accentSoft} text-xs font-bold px-2.5 py-1 rounded-xl`}>+ قلک جدید</button>
+                      </div>
                     </div>
                     {showAddGoal && (
                       <div className={`p-3 rounded-2xl ${theme.subCard} flex flex-wrap gap-2`}>
@@ -2155,19 +2340,36 @@ export default function App() {
                     <div className="space-y-3">
                       {savingsGoals.map((goal) => {
                         const pct = Math.min(100, Math.round((goal.saved / goal.target) * 100));
+                        const isDone = pct >= 100;
+                        const depositAmt = goal.stepAmount || 500000;
                         return (
-                          <div key={goal.id} className={`p-3.5 rounded-2xl ${theme.subCard} space-y-2`}>
-                            <div className="flex items-center justify-between">
-                              <span className={`font-bold text-sm ${theme.textMain}`}>{goal.emoji} {goal.title}</span>
-                              <div className="flex items-center gap-2">
-                                <span className="text-xs font-black text-orange-500">{pct.toLocaleString('fa-IR')}٪</span>
+                          <div key={goal.id} className={`p-3.5 rounded-2xl ${theme.subCard} space-y-2 ${isDone ? 'ring-1 ring-emerald-500/40' : ''}`}>
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="min-w-0">
+                                <span className={`font-bold text-sm ${theme.textMain}`}>{goal.emoji} {goal.title}</span>
+                                {goal.totalSteps && (
+                                  <span className={`mr-2 text-[10px] font-bold px-2 py-0.5 rounded-full ${isDone ? 'bg-emerald-500/15 text-emerald-600' : 'bg-amber-500/15 text-amber-600'}`}>
+                                    {goal.stepLabel} {(goal.completedSteps || 0).toLocaleString('fa-IR')} از {goal.totalSteps.toLocaleString('fa-IR')}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="flex items-center gap-2 shrink-0">
+                                <span className={`text-xs font-black ${isDone ? 'text-emerald-500' : 'text-orange-500'}`}>{pct.toLocaleString('fa-IR')}٪</span>
                                 <button onClick={() => handleDeleteGoal(goal.id)} className={`${theme.textMuted} hover:text-rose-500`}><Trash2 className="w-3.5 h-3.5" /></button>
                               </div>
                             </div>
-                            <div className={`w-full h-2.5 ${isDark ? 'bg-slate-800' : 'bg-slate-200'} rounded-full overflow-hidden`}><div className="h-full bg-orange-500 rounded-full" style={{ width: `${pct}%` }} /></div>
+                            <div className={`w-full h-2.5 ${isDark ? 'bg-slate-800' : 'bg-slate-200'} rounded-full overflow-hidden`}>
+                              <div className={`h-full rounded-full transition-all duration-300 ${isDone ? 'bg-emerald-500' : 'bg-orange-500'}`} style={{ width: `${pct}%` }} />
+                            </div>
                             <div className="flex items-center justify-between text-[11px]">
                               <span className={theme.textMuted}>{showMoney(goal.saved)} از {showMoney(goal.target)} ت</span>
-                              <button onClick={() => handleDepositGoal(goal.id, 500000)} className="text-emerald-500 font-extrabold hover:underline">+ واریز ۵۰۰ تومن</button>
+                              {isDone ? (
+                                <span className="text-emerald-500 font-black">🎉 تکمیل شد!</span>
+                              ) : (
+                                <button onClick={() => handleDepositGoal(goal.id, depositAmt)} className="text-emerald-500 font-extrabold hover:underline">
+                                  {goal.isChallenge ? `✓ تیک ${goal.stepLabel} (+${formatToman(depositAmt)} ت)` : '+ واریز ۵۰۰ تومن'}
+                                </button>
+                              )}
                             </div>
                           </div>
                         );
@@ -2803,16 +3005,197 @@ export default function App() {
 
       {showAddGroupModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className={`w-full max-w-sm ${theme.card} p-5 space-y-3`}>
-            <h3 className="font-black text-sm">ساخت گروه دونگ جدید</h3>
-            <input value={newGroupName} onChange={(e) => setNewGroupName(e.target.value)} placeholder="نام گروه (مثلاً سفر کیش)" className={`w-full ${theme.input} rounded-xl px-3 py-2.5 text-xs`} />
-            <div className="flex gap-2 pt-2">
+          <div className={`w-full max-w-md ${theme.card} p-5 space-y-4`}>
+            <div className="flex items-center justify-between">
+              <h3 className="font-black text-sm">ساخت گروه دونگ با قالب آماده</h3>
+              <button onClick={() => setShowAddGroupModal(false)} className={theme.textMuted}><X className="w-5 h-5" /></button>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              {GROUP_TEMPLATES.map((tpl) => {
+                const active = selectedGroupTemplateId === tpl.id;
+                return (
+                  <button
+                    key={tpl.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedGroupTemplateId(tpl.id);
+                      if (!newGroupName.trim() || GROUP_TEMPLATES.some((t) => t.defaultTitle === newGroupName.trim())) {
+                        setNewGroupName(tpl.defaultTitle);
+                      }
+                    }}
+                    className={`p-3 rounded-2xl border text-right transition ${
+                      active ? 'border-orange-500 ring-2 ring-orange-500/20 bg-orange-500/10' : `${theme.border} ${theme.subCard}`
+                    }`}
+                  >
+                    <div className="text-xl mb-1">{tpl.emoji}</div>
+                    <div className={`text-xs font-black ${theme.textMain}`}>{tpl.name}</div>
+                    <div className={`text-[10px] ${theme.textMuted} mt-0.5 line-clamp-1`}>{tpl.desc}</div>
+                  </button>
+                );
+              })}
+            </div>
+            <input
+              value={newGroupName}
+              onChange={(e) => setNewGroupName(e.target.value)}
+              placeholder="نام گروه (مثلاً سفر کیش)"
+              className={`w-full ${theme.input} rounded-xl px-3 py-2.5 text-xs`}
+            />
+            <div className="flex gap-2 pt-1">
               <button onClick={() => setShowAddGroupModal(false)} className={`flex-1 ${theme.secondaryBtn} py-2.5 rounded-xl text-xs font-bold`}>انصراف</button>
               <button onClick={handleAddGroup} className={`flex-1 ${theme.primaryBtn} py-2.5 rounded-xl text-xs font-black`}>ساخت گروه</button>
             </div>
           </div>
         </div>
       )}
+
+      {showChallengeModal && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className={`w-full max-w-md ${theme.card} p-5 space-y-4`}>
+            <div className="flex items-center justify-between">
+              <h3 className="font-black text-sm flex items-center gap-2"><Trophy className="w-5 h-5 text-amber-500" /><span>شروع چالش پس‌انداز</span></h3>
+              <button onClick={() => setShowChallengeModal(false)} className={theme.textMuted}><X className="w-5 h-5" /></button>
+            </div>
+            <div className="space-y-2.5">
+              {CHALLENGE_TEMPLATES.map((tpl) => (
+                <div key={tpl.id} className={`p-4 rounded-2xl ${theme.subCard} flex items-center justify-between gap-3`}>
+                  <div>
+                    <div className={`text-sm font-black ${theme.textMain}`}>{tpl.emoji} {tpl.title}</div>
+                    <div className={`text-[11px] ${theme.textMuted} mt-0.5`}>{tpl.desc}</div>
+                    <div className="text-[11px] font-bold text-orange-500 mt-1">هدف نهایی: {formatToman(tpl.target)} تومان</div>
+                  </div>
+                  <button onClick={() => handleStartChallenge(tpl)} className={`${theme.primaryBtn} text-xs font-black px-3.5 py-2 rounded-xl shrink-0`}>شروع</button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showWrappedModal && (() => {
+        const sortedCats = Object.entries(categoryExpenseMap).sort((a, b) => b[1] - a[1]);
+        const topCat = sortedCats[0] || ['عمومی', 0];
+        const saveRate = monthlyIncome > 0 ? Math.max(0, Math.round(((monthlyIncome - monthlyExpense) / monthlyIncome) * 100)) : 0;
+        const totalGroupExpensesCount = groups.reduce((s, g) => s + g.expenses.length, 0);
+        const personaMap = {
+          کافه: { title: 'کافه‌گرد خوش‌ذوق', emoji: '☕', note: 'انرژی ماهت با قهوه و گپ دوستانه شارژ شده!' },
+          غذا: { title: 'شکمو و خوش‌سلیقه', emoji: '🍕', note: 'بیشترین سرمایه‌گذاری‌ات روی حال خوب و غذای خوشمزه بود.' },
+          سفر: { title: 'ماجراجوی اهل سفر', emoji: '🌲', note: 'خاطره‌سازی در سفر برایت اولویت اول بوده است.' },
+          رفت‌وآمد: { title: 'همیشه در حرکت', emoji: '🚕', note: 'بخش مهمی از ماهت را در مسیر و قرارهای کاری گذراندی.' },
+          'خرید خونه': { title: 'مدیر دقیق خانه', emoji: '🏠', note: 'حساب‌کتاب خونه و زندگی زیر ذره‌بین دقیق تو بوده.' },
+        };
+        const persona = personaMap[topCat[0]] || { title: 'مدیریت‌گر متوازن', emoji: '💎', note: 'تعادل خوبی بین درآمد و هزینه‌هایت حفظ کرده‌ای.' };
+        const slides = [
+          {
+            bg: 'from-slate-900 via-indigo-950 to-orange-900',
+            tag: 'گزارش مالی ماهانه من • ۱ از ۴',
+            emoji: '✨',
+            title: 'تصویر کلی ماه تو',
+            big: `${saveRate.toLocaleString('fa-IR')}٪`,
+            bigSub: 'نرخ پس‌انداز این ماهت',
+            desc: `درآمد ثبت‌شده: ${showMoney(monthlyIncome)} تومان • هزینه ثبت‌شده: ${showMoney(monthlyExpense)} تومان`,
+          },
+          {
+            bg: 'from-orange-600 via-rose-600 to-purple-900',
+            tag: 'تیپ مالی ماه تو • ۲ از ۴',
+            emoji: persona.emoji,
+            title: persona.title,
+            big: topCat[0],
+            bigSub: `بیشترین دسته هزینه (${showMoney(topCat[1])} ت)`,
+            desc: persona.note,
+          },
+          {
+            bg: 'from-emerald-900 via-teal-800 to-slate-900',
+            tag: 'کارنامه دونگ‌های گروهی • ۳ از ۴',
+            emoji: '🤝',
+            title: `${groups.length.toLocaleString('fa-IR')} گروه فعال`,
+            big: myTotalDongBalance >= 0 ? `+${formatToman(myTotalDongBalance)} ت` : `${formatToman(Math.abs(myTotalDongBalance))} ت`,
+            bigSub: myTotalDongBalance >= 0 ? 'طلبکار در کل گروه‌ها' : 'بدهکار در کل گروه‌ها',
+            desc: `مجموعاً ${totalGroupExpensesCount.toLocaleString('fa-IR')} هزینه مشترک ثبت و مدیریت شده است.`,
+          },
+          {
+            bg: 'from-amber-700 via-orange-600 to-slate-900',
+            tag: 'قلک و جمع‌بندی نهایی • ۴ از ۴',
+            emoji: '🐷',
+            title: 'در حال ساختن آینده',
+            big: `${showMoney(totalSavings)} ت`,
+            bigSub: `مجموع پس‌انداز در ${savingsGoals.length.toLocaleString('fa-IR')} قلک`,
+            desc: 'این خلاصه را با دوستانت به اشتراک بگذار یا در گروه تلگرام بفرست!',
+          },
+        ];
+        const current = slides[wrappedSlide];
+        const summaryText = [
+          '✨ گزارش مالی ماهانه من با دونگ‌گو (DONG-GO)',
+          `💎 تیپ مالی: ${persona.emoji} ${persona.title}`,
+          `📊 نرخ پس‌انداز: ${saveRate}٪`,
+          `🔥 بیشترین خرج: ${topCat[0]}`,
+          `🤝 تراز دونگ‌ها: ${myTotalDongBalance >= 0 ? '+' : '-'}${formatToman(Math.abs(myTotalDongBalance))} تومان`,
+          `🐷 مجموع قلک‌ها: ${formatToman(totalSavings)} تومان`,
+          'ساخته‌شده با دونگ‌گو • محصولی از تانجی',
+        ].join('\n');
+
+        return (
+          <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className={`w-full max-w-sm rounded-[32px] bg-gradient-to-br ${current.bg} text-white p-6 shadow-2xl relative overflow-hidden min-h-[460px] flex flex-col justify-between`}>
+              <div className="space-y-4">
+                <div className="flex gap-1.5">
+                  {slides.map((_, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setWrappedSlide(idx)}
+                      className={`h-1 flex-1 rounded-full transition-all ${idx <= wrappedSlide ? 'bg-white' : 'bg-white/25'}`}
+                    />
+                  ))}
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-[11px] font-bold text-white/80">{current.tag}</span>
+                  <button onClick={() => setShowWrappedModal(false)} className="p-1.5 rounded-full bg-white/15 hover:bg-white/25 transition"><X className="w-4 h-4" /></button>
+                </div>
+              </div>
+
+              <div className="text-center space-y-3 py-6">
+                <div className="text-5xl">{current.emoji}</div>
+                <div className="text-lg font-black">{current.title}</div>
+                <div className="text-4xl font-black tracking-tight text-amber-200">{current.big}</div>
+                <div className="text-xs font-bold text-white/85">{current.bigSub}</div>
+                <p className="text-xs text-white/75 leading-relaxed pt-2 max-w-[260px] mx-auto">{current.desc}</p>
+              </div>
+
+              <div className="space-y-2.5">
+                {wrappedSlide === slides.length - 1 && (
+                  <button
+                    type="button"
+                    onClick={() => copyToClipboard(summaryText, 'خلاصه گزارش ماهانه کپی شد!')}
+                    className="w-full bg-white text-slate-900 hover:bg-orange-50 py-3 rounded-2xl text-xs font-black flex items-center justify-center gap-2 shadow"
+                  >
+                    <Copy className="w-4 h-4" />
+                    <span>کپی خلاصه برای اشتراک‌گذاری</span>
+                  </button>
+                )}
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    disabled={wrappedSlide === 0}
+                    onClick={() => setWrappedSlide((s) => Math.max(0, s - 1))}
+                    className="flex-1 bg-white/15 hover:bg-white/25 disabled:opacity-35 py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                    <span>قبلی</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => (wrappedSlide < slides.length - 1 ? setWrappedSlide((s) => s + 1) : setShowWrappedModal(false))}
+                    className="flex-1 bg-white/25 hover:bg-white/35 py-2.5 rounded-xl text-xs font-black flex items-center justify-center gap-1"
+                  >
+                    <span>{wrappedSlide < slides.length - 1 ? 'بعدی' : 'بستن'}</span>
+                    {wrappedSlide < slides.length - 1 && <ChevronLeft className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {showChatDrawer && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex justify-end">
