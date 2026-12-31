@@ -14,3 +14,63 @@
 .font-mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
 }
+
+/* Subtle editorial paw-print texture for the Tangie cat theme */
+.tangie-paw-bg {
+  background-color: #fff8f1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96' fill='none'%3E%3Cg opacity='0.045' fill='%23C2410C' transform='rotate(-18 28 28)'%3E%3Cellipse cx='28' cy='32' rx='6.5' ry='5.2'/%3E%3Ccircle cx='21' cy='23' r='2.5'/%3E%3Ccircle cx='26.5' cy='19.5' r='2.4'/%3E%3Ccircle cx='32' cy='20' r='2.3'/%3E%3Ccircle cx='36.5' cy='24.5' r='2.2'/%3E%3C/g%3E%3Cg opacity='0.035' fill='%23C2410C' transform='rotate(16 74 72)'%3E%3Cellipse cx='74' cy='76' rx='6' ry='4.8'/%3E%3Ccircle cx='67.5' cy='67.5' r='2.3'/%3E%3Ccircle cx='72.5' cy='64.5' r='2.2'/%3E%3Ccircle cx='77.5' cy='65' r='2.1'/%3E%3Ccircle cx='81.5' cy='69' r='2'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+@keyframes catBreathe {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(1.035);
+  }
+}
+
+@keyframes catTailSway {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(4.5deg);
+  }
+}
+
+@keyframes catZzz {
+  0% {
+    opacity: 0;
+    transform: translateY(4px) scale(0.85);
+  }
+  30% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px) scale(1.05);
+  }
+}
+
+.cat-breathe {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: catBreathe 4.2s ease-in-out infinite;
+}
+
+.cat-tail-sway {
+  transform-box: fill-box;
+  transform-origin: 90% 50%;
+  animation: catTailSway 4.8s ease-in-out infinite;
+}
+
+.cat-zzz-1 {
+  animation: catZzz 3.2s ease-in-out infinite;
+}
+
+.cat-zzz-2 {
+  animation: catZzz 3.2s ease-in-out 1.2s infinite;
+}

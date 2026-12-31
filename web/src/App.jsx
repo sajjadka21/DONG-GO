@@ -40,6 +40,8 @@ import {
   FileSpreadsheet,
   Receipt,
   CheckCircle2,
+  PanelRightClose,
+  PanelRightOpen,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -103,39 +105,192 @@ function TangieBrandIcon({ variant = 'orange', className = 'w-10 h-10' }) {
   );
 }
 
-function TangieMascot({ privacyMode = false, className = 'w-12 h-12' }) {
+function SleepingCatOnCard({ privacyMode = false }) {
   return (
-    <svg viewBox="0 0 64 64" className={className} fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M14 26L10 10L24 18Z" fill="#F97316" />
-      <path d="M50 26L54 10L40 18Z" fill="#F97316" />
-      <path d="M15 23L13 14L22 19Z" fill="#FED7AA" />
-      <path d="M49 23L51 14L42 19Z" fill="#FED7AA" />
-      <ellipse cx="32" cy="36" rx="22" ry="19" fill="#FB923C" />
-      <path d="M27 19L32 25L37 19" stroke="#C2410C" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M32 17V24" stroke="#C2410C" strokeWidth="2.5" strokeLinecap="round" />
-      <ellipse cx="32" cy="43" rx="9" ry="7" fill="#FFF7ED" />
-      <path d="M30 39H34L32 42Z" fill="#9A3412" />
-      <path d="M28 45C30 47 32 45 32 44C32 45 34 47 36 45" stroke="#9A3412" strokeWidth="1.8" strokeLinecap="round" />
-      {privacyMode ? (
-        <>
-          <ellipse cx="22" cy="33" rx="7" ry="6" fill="#EA580C" />
-          <ellipse cx="42" cy="33" rx="7" ry="6" fill="#EA580C" />
-          <circle cx="19" cy="31" r="1.4" fill="#FED7AA" />
-          <circle cx="22" cy="30" r="1.4" fill="#FED7AA" />
-          <circle cx="25" cy="31" r="1.4" fill="#FED7AA" />
-          <circle cx="39" cy="31" r="1.4" fill="#FED7AA" />
-          <circle cx="42" cy="30" r="1.4" fill="#FED7AA" />
-          <circle cx="45" cy="31" r="1.4" fill="#FED7AA" />
-        </>
-      ) : (
-        <>
-          <circle cx="23" cy="33" r="3.2" fill="#1E293B" />
-          <circle cx="41" cy="33" r="3.2" fill="#1E293B" />
-          <circle cx="24" cy="31.8" r="1.1" fill="#FFFFFF" />
-          <circle cx="42" cy="31.8" r="1.1" fill="#FFFFFF" />
-        </>
-      )}
-    </svg>
+    <div
+      className="pointer-events-none select-none absolute -top-[52px] left-5 sm:left-8 z-20 w-[164px] h-[82px]"
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 200 100" className="w-full h-full overflow-visible" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="catFurMain" x1="20" y1="18" x2="175" y2="70" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#FDBA74" />
+            <stop offset="48%" stopColor="#F97316" />
+            <stop offset="100%" stopColor="#C2410C" />
+          </linearGradient>
+          <linearGradient id="catFurHead" x1="115" y1="10" x2="176" y2="62" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#FDBA74" />
+            <stop offset="65%" stopColor="#FB923C" />
+            <stop offset="100%" stopColor="#EA580C" />
+          </linearGradient>
+          <linearGradient id="catPawGrad" x1="120" y1="50" x2="128" y2="86" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#FB923C" />
+            <stop offset="55%" stopColor="#FDBA74" />
+            <stop offset="100%" stopColor="#FFF7ED" />
+          </linearGradient>
+          <filter id="catShadow" x="-15%" y="-10%" width="130%" height="140%">
+            <feDropShadow dx="0" dy="3" stdDeviation="2.5" floodColor="#1C0F0A" floodOpacity="0.28" />
+          </filter>
+        </defs>
+
+        {/* Soft contact shadow resting along the top edge of the card */}
+        <ellipse cx="102" cy="63" rx="68" ry="5" fill="#1C0F0A" opacity="0.26" />
+
+        {/* Gently swaying fluffy tail wrapping over the left side */}
+        <g className="cat-tail-sway">
+          <path
+            d="M46 53 C28 54, 15 47, 17 37 C19 29, 28 28, 32 34 C34 38, 29 42, 26 40"
+            stroke="#EA580C"
+            strokeWidth="12"
+            strokeLinecap="round"
+            fill="none"
+          />
+          <path
+            d="M46 53 C28 54, 15 47, 17 37 C19 29, 28 28, 32 34"
+            stroke="#FDBA74"
+            strokeWidth="5"
+            strokeLinecap="round"
+            opacity="0.45"
+            fill="none"
+          />
+          <path d="M22 44 L25 51" stroke="#9A3412" strokeWidth="2.8" strokeLinecap="round" opacity="0.5" />
+          <path d="M32 48 L34 55" stroke="#9A3412" strokeWidth="2.8" strokeLinecap="round" opacity="0.45" />
+        </g>
+
+        {/* Breathing curled body */}
+        <g className="cat-breathe" filter="url(#catShadow)">
+          <path
+            d="M42 62 C38 42, 54 24, 86 22 C116 20, 140 28, 152 44 C156 50, 154 58, 146 62 L42 62 Z"
+            fill="url(#catFurMain)"
+          />
+          {/* Subtle organic ginger tabby stripes */}
+          <path d="M68 26 C66 34, 68 42, 74 46" stroke="#9A3412" strokeWidth="4.2" strokeLinecap="round" opacity="0.28" />
+          <path d="M86 23 C84 33, 86 43, 93 48" stroke="#9A3412" strokeWidth="4.5" strokeLinecap="round" opacity="0.3" />
+          <path d="M106 24 C104 33, 106 42, 112 46" stroke="#9A3412" strokeWidth="4" strokeLinecap="round" opacity="0.26" />
+          {/* Warm cream highlight along the back */}
+          <path
+            d="M58 34 C72 26, 96 25, 116 29"
+            stroke="#FFEDD5"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+            opacity="0.42"
+          />
+        </g>
+
+        {/* Peaceful rounded head resting on its chest */}
+        <g filter="url(#catShadow)">
+          {/* Back ear (smooth rounded curve, not pointy craft triangle) */}
+          <path d="M126 30 C123 18, 128 11, 134 15 C139 18, 141 25, 140 31 Z" fill="#EA580C" />
+          <path d="M129 27 C128 20, 131 16, 134 18 C136 20, 137 24, 137 28 Z" fill="#FED7AA" opacity="0.85" />
+          {/* Front ear */}
+          <path d="M149 29 C153 16, 161 12, 166 17 C169 21, 167 30, 162 36 Z" fill="#F97316" />
+          <path d="M153 28 C156 21, 160 18, 163 21 C164 24, 163 28, 160 32 Z" fill="#FED7AA" opacity="0.9" />
+
+          {/* Main head contour */}
+          <path
+            d="M119 49 C118 33, 131 24, 148 25 C164 26, 174 37, 172 51 C171 60, 161 64, 146 64 C130 64, 120 58, 119 49 Z"
+            fill="url(#catFurHead)"
+          />
+          {/* Soft cream muzzle & cheek fluff */}
+          <ellipse cx="151" cy="54" rx="14" ry="8.5" fill="#FFF7ED" opacity="0.92" />
+          {/* Delicate forehead tabby marks */}
+          <path d="M143 27 C144 31, 144 34, 143 36" stroke="#9A3412" strokeWidth="2.2" strokeLinecap="round" opacity="0.38" />
+          <path d="M149 26.5 C150 31, 150 34, 149 36.5" stroke="#9A3412" strokeWidth="2.2" strokeLinecap="round" opacity="0.38" />
+          <path d="M155 28 C154.5 31.5, 154 34, 153 36" stroke="#9A3412" strokeWidth="2" strokeLinecap="round" opacity="0.34" />
+
+          {/* Tiny soft pink nose */}
+          <path d="M151 50.5 C152.8 50.5, 153.8 51.8, 152.8 53 C152 53.8, 150.4 53.8, 149.6 53 C148.6 51.8, 149.4 50.5, 151 50.5 Z" fill="#FB7185" />
+          {/* Serene tiny smile */}
+          <path d="M147.2 55.2 C148.8 56.8, 150.5 56.4, 151.2 55 C151.9 56.4, 153.6 56.8, 155.2 55.2" stroke="#7C2D12" strokeWidth="1.4" strokeLinecap="round" fill="none" />
+
+          {/* Sleeping closed eyelids (subtle & gentle) */}
+          <path d="M135 45 C137.5 48, 141.5 48, 144 45" stroke="#431407" strokeWidth="2" strokeLinecap="round" fill="none" />
+          <path d="M156 45 C158.5 48, 162.5 48, 165 45" stroke="#431407" strokeWidth="2" strokeLinecap="round" fill="none" />
+
+          {/* Rosy cozy cheek blushes */}
+          <ellipse cx="134" cy="50" rx="4" ry="2.2" fill="#FDA4AF" opacity="0.45" />
+          <ellipse cx="166" cy="50" rx="3.8" ry="2.1" fill="#FDA4AF" opacity="0.45" />
+
+          {/* Fine whiskers */}
+          <path d="M162 52 L177 49.5" stroke="#FFF7ED" strokeWidth="1.2" strokeLinecap="round" opacity="0.7" />
+          <path d="M162 55 L178 55.5" stroke="#FFF7ED" strokeWidth="1.2" strokeLinecap="round" opacity="0.6" />
+          <path d="M138 53 L124 51.5" stroke="#FFF7ED" strokeWidth="1.2" strokeLinecap="round" opacity="0.65" />
+
+          {/* Extra cozy tucked paw covering side of face when privacyMode is active */}
+          {privacyMode && (
+            <path
+              d="M126 57 C124 47, 132 42, 139 47 C144 50, 142 59, 134 61 Z"
+              fill="#FFF7ED"
+              stroke="#FED7AA"
+              strokeWidth="1.4"
+            />
+          )}
+        </g>
+
+        {/* Signature dangling fluffy paw draping lazily OVER the card's front edge */}
+        <g>
+          {/* Cast shadow of the hanging paw on the hero card */}
+          <path
+            d="M112 63 C112 72, 114 82, 121 85 C128 88, 134 81, 132 63 Z"
+            fill="#1C0F0A"
+            opacity="0.28"
+            transform="translate(2, 3)"
+          />
+          <path
+            d="M112 58 C111 67, 112 79, 119 83 C126 86, 133 80, 131 66 C130 61, 128 57, 124 56 Z"
+            fill="url(#catPawGrad)"
+          />
+          {/* Cream sock tip */}
+          <path
+            d="M113.5 72 C114 78, 116.5 82.5, 120.5 83.2 C126 84, 130.5 79.5, 130.2 72 C126 74, 118 74, 113.5 72 Z"
+            fill="#FFF7ED"
+          />
+          {/* Delicate toe lines */}
+          <path d="M118.2 77.5 L118.4 81.8" stroke="#FDBA74" strokeWidth="1.3" strokeLinecap="round" />
+          <path d="M123.6 77.8 L123.5 82.1" stroke="#FDBA74" strokeWidth="1.3" strokeLinecap="round" />
+        </g>
+
+        {/* Front tucked secondary paw resting on the edge */}
+        <ellipse cx="143" cy="63" rx="9" ry="5.2" fill="#FFF7ED" stroke="#FED7AA" strokeWidth="1.2" />
+        <path d="M140.5 62.5 L140.5 66" stroke="#FDBA74" strokeWidth="1.2" strokeLinecap="round" />
+        <path d="M145.5 62.5 L145.5 66" stroke="#FDBA74" strokeWidth="1.2" strokeLinecap="round" />
+
+        {/* Subtle floating sleepy Z's */}
+        <text x="174" y="28" fill="#F97316" fontSize="11" fontWeight="900" className="cat-zzz-1">z</text>
+        <text x="184" y="18" fill="#EA580C" fontSize="14" fontWeight="900" className="cat-zzz-2">Z</text>
+      </svg>
+    </div>
+  );
+}
+
+function TangieMinimalCatBadge({ privacyMode = false, className = 'w-9 h-9' }) {
+  return (
+    <div
+      className={`${className} rounded-xl bg-orange-100/90 border border-orange-200 flex items-center justify-center shrink-0`}
+      title={privacyMode ? 'حالت خصوصی فعال است — چشم‌های تانجی بسته است' : 'تم اختصاصی گربه‌ای تانجی'}
+    >
+      <svg viewBox="0 0 36 36" className="w-6 h-6" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path
+          d="M9 17 C8.5 11, 10 7.5, 13.5 11 L15 12.2 C16.8 11.7, 19.2 11.7, 21 12.2 L22.5 11 C26 7.5, 27.5 11, 27 17 C27 23.5, 23 27.5, 18 27.5 C13 27.5, 9 23.5, 9 17 Z"
+          fill="#FB923C"
+        />
+        <ellipse cx="18" cy="22.5" rx="6" ry="3.8" fill="#FFF7ED" />
+        <path d="M17.2 20.8 H18.8 L18 22 Z" fill="#FB7185" />
+        {privacyMode ? (
+          <>
+            <path d="M12.5 17.8 C13.6 19.1, 15.2 19.1, 16.2 17.8" stroke="#431407" strokeWidth="1.5" strokeLinecap="round" />
+            <path d="M19.8 17.8 C20.8 19.1, 22.4 19.1, 23.5 17.8" stroke="#431407" strokeWidth="1.5" strokeLinecap="round" />
+          </>
+        ) : (
+          <>
+            <circle cx="14.2" cy="17.8" r="1.45" fill="#2C1810" />
+            <circle cx="21.8" cy="17.8" r="1.45" fill="#2C1810" />
+            <circle cx="14.6" cy="17.3" r="0.45" fill="#FFFFFF" />
+            <circle cx="22.2" cy="17.3" r="0.45" fill="#FFFFFF" />
+          </>
+        )}
+      </svg>
+    </div>
   );
 }
 
@@ -247,24 +402,24 @@ const THEMES = {
   tangie: {
     id: 'tangie',
     name: 'نسخه اختصاصی تانجی 🐾',
-    desc: 'طرح ویژه گربه‌ای گروه تانجی',
+    desc: 'تم گرم، مینیمال و گربه‌ای با تانجی خوابالو',
     isDark: false,
-    pageBg: 'bg-[#FFF8F1]',
-    sidebarBg: 'bg-[#FFFDF9] border-l border-orange-200/70',
+    pageBg: 'tangie-paw-bg',
+    sidebarBg: 'bg-[#FFFDF9]/95 backdrop-blur border-l border-orange-200/80',
     headerBg: 'bg-[#FFFDF9]/90 backdrop-blur border-b border-orange-200/70',
-    card: 'bg-white border border-orange-200/70 rounded-3xl shadow-sm shadow-orange-200/40',
-    subCard: 'bg-[#FFF6EC] border border-orange-200/60',
-    heroCard: 'bg-gradient-to-br from-[#3E2723] via-[#5D4037] to-[#EA580C] text-white rounded-3xl shadow-lg shadow-orange-900/20',
+    card: 'bg-white/95 border border-orange-200/75 rounded-3xl shadow-sm shadow-orange-900/5',
+    subCard: 'bg-[#FFF6EC] border border-orange-200/65',
+    heroCard: 'bg-gradient-to-br from-[#3E2723] via-[#5D4037] to-[#D95B1C] text-white rounded-3xl shadow-xl shadow-orange-950/15',
     textMain: 'text-[#2C1810]',
     textMuted: 'text-[#8D6E63]',
-    border: 'border-orange-200/70',
+    border: 'border-orange-200/75',
     input: 'bg-[#FFF9F2] border border-orange-200 text-[#2C1810] focus:outline-none focus:border-orange-500',
     primaryBtn: 'bg-orange-500 hover:bg-orange-600 text-white shadow-sm shadow-orange-500/30',
     secondaryBtn: 'bg-orange-100/80 hover:bg-orange-200/80 text-[#5D4037]',
     accentSoft: 'bg-orange-500/15 text-orange-700',
-    logoBox: 'bg-orange-100 border border-orange-200',
+    logoBox: 'bg-orange-50 border border-orange-200/80',
     navActive: 'bg-orange-500/15 text-orange-700 font-black',
-    navIdle: 'text-[#795548] hover:bg-orange-100/50',
+    navIdle: 'text-[#795548] hover:bg-orange-100/55',
     previewColors: ['#FFF8F1', '#F97316', '#3E2723'],
   },
 };
@@ -621,6 +776,7 @@ export default function App() {
   const [privacyMode, setPrivacyMode] = useState(() => loadInitial('privacyMode', false));
   const [themeId, setThemeId] = useState(() => loadInitial('themeId', 'modern'));
   const [workerUrl, setWorkerUrl] = useState(() => loadInitial('workerUrl', ''));
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => loadInitial('sidebarCollapsed', false));
 
   const theme = THEMES[themeId] || THEMES.modern;
   const isDark = theme.isDark;
@@ -697,12 +853,13 @@ export default function App() {
           privacyMode,
           themeId,
           workerUrl,
+          sidebarCollapsed,
         })
       );
     } catch {
       // Ignore quota errors
     }
-  }, [accounts, personalTx, shortcuts, budgets, bills, savingsGoals, groups, activeGroupId, appPin, privacyMode, themeId, workerUrl]);
+  }, [accounts, personalTx, shortcuts, budgets, bills, savingsGoals, groups, activeGroupId, appPin, privacyMode, themeId, workerUrl, sidebarCollapsed]);
 
   const showToast = (msg, type = 'success') => {
     setToast({ msg, type });
@@ -1261,7 +1418,7 @@ export default function App() {
       <div dir="rtl" className="min-h-screen bg-[#0F172A] text-white flex flex-col items-center justify-center p-6">
         <div className="w-full max-w-xs text-center space-y-5">
           <div className="flex flex-col items-center">
-            {isCatTheme ? <TangieBrandIcon variant="orange" className="w-16 h-16 drop-shadow-lg" /> : <AppProductLogo variant="dark" className="w-16 h-16 drop-shadow-xl" />}
+            <AppProductLogo variant="dark" className="w-16 h-16 drop-shadow-xl" />
             <h1 className="text-xl font-black mt-3">دونگ‌گو</h1>
             <p className="text-[11px] text-orange-400 font-bold mt-0.5" dir="ltr">DONG-GO • Powered by TANGIE</p>
             <p className="text-xs text-slate-400 mt-1.5">رمز ۴ رقمی خود را وارد کنید</p>
@@ -1344,24 +1501,57 @@ export default function App() {
       )}
 
       <div className="flex min-h-screen">
-        <aside className={`hidden lg:flex flex-col justify-between w-72 shrink-0 p-5 sticky top-0 h-screen ${theme.sidebarBg}`}>
+        <aside
+          className={`hidden lg:flex flex-col justify-between shrink-0 sticky top-0 h-screen transition-all duration-300 ease-in-out ${
+            sidebarCollapsed ? 'w-[84px] p-3' : 'w-72 p-5'
+          } ${theme.sidebarBg}`}
+        >
           <div className="space-y-6">
-            <div className="flex items-center gap-3">
-              <div className={`w-11 h-11 rounded-2xl flex items-center justify-center ${theme.logoBox}`}>
-                {isCatTheme ? <TangieBrandIcon variant="orange" className="w-11 h-11 drop-shadow-sm" /> : <AppProductLogo variant={isDark ? 'dark' : 'light'} className="w-11 h-11 drop-shadow-sm" />}
+            <div className={`flex items-center ${sidebarCollapsed ? 'justify-center' : 'justify-between'} gap-2`}>
+              <div className={`flex items-center gap-3 min-w-0 ${sidebarCollapsed ? 'justify-center' : ''}`}>
+                <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${theme.logoBox}`}>
+                  <AppProductLogo variant={isDark ? 'dark' : 'light'} className="w-11 h-11 drop-shadow-sm" />
+                </div>
+                {!sidebarCollapsed && (
+                  <div className="min-w-0">
+                    <h1 className={`text-lg font-black ${theme.textMain} flex items-center gap-1.5`}>
+                      <span>دونگ‌گو</span>
+                      <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${theme.accentSoft}`} dir="ltr">DONG-GO</span>
+                    </h1>
+                    <p className={`text-[11px] ${theme.textMuted} font-medium truncate`}>{isCatTheme ? 'نسخه گربه‌ای تانجی' : 'حساب‌کتاب و دونگ هوشمند صوتی'}</p>
+                  </div>
+                )}
               </div>
-              <div>
-                <h1 className={`text-lg font-black ${theme.textMain} flex items-center gap-1.5`}>
-                  <span>دونگ‌گو</span>
-                  <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${theme.accentSoft}`} dir="ltr">DONG-GO</span>
-                </h1>
-                <p className={`text-[11px] ${theme.textMuted} font-medium`}>{isCatTheme ? 'نسخه اختصاصی تانجی' : 'حساب‌کتاب و دونگ هوشمند صوتی'}</p>
-              </div>
+              {!sidebarCollapsed && (
+                <button
+                  onClick={() => setSidebarCollapsed(true)}
+                  title="بستن منو"
+                  aria-label="بستن منو"
+                  className={`p-2 rounded-xl ${theme.secondaryBtn} shrink-0 transition`}
+                >
+                  <PanelRightClose className="w-4 h-4" />
+                </button>
+              )}
             </div>
 
-            <button onClick={() => setShowSmartModal(true)} className={`w-full ${theme.primaryBtn} py-3.5 px-4 rounded-2xl font-extrabold text-sm flex items-center justify-center gap-2.5 transition active:scale-95`}>
-              <SmartWaveIcon className="w-5 h-5" />
-              <span>ثبت هوشمند (صدا / متن)</span>
+            {sidebarCollapsed && (
+              <button
+                onClick={() => setSidebarCollapsed(false)}
+                title="باز کردن منو"
+                aria-label="باز کردن منو"
+                className={`w-full py-2.5 rounded-xl ${theme.secondaryBtn} flex items-center justify-center transition`}
+              >
+                <PanelRightOpen className="w-4 h-4" />
+              </button>
+            )}
+
+            <button
+              onClick={() => setShowSmartModal(true)}
+              title="ثبت هوشمند (صدا / متن)"
+              className={`w-full ${theme.primaryBtn} ${sidebarCollapsed ? 'py-3 px-0' : 'py-3.5 px-4'} rounded-2xl font-extrabold text-sm flex items-center justify-center gap-2.5 transition active:scale-95`}
+            >
+              <SmartWaveIcon className="w-5 h-5 shrink-0" />
+              {!sidebarCollapsed && <span>ثبت هوشمند (صدا / متن)</span>}
             </button>
 
             <nav className="space-y-1.5">
@@ -1369,21 +1559,31 @@ export default function App() {
                 const Icon = item.icon;
                 const active = activeTab === item.id;
                 return (
-                  <button key={item.id} onClick={() => setActiveTab(item.id)} className={`w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm transition ${active ? theme.navActive : theme.navIdle}`}>
-                    <Icon className="w-5 h-5" />
-                    <span>{item.label}</span>
+                  <button
+                    key={item.id}
+                    onClick={() => setActiveTab(item.id)}
+                    title={item.label}
+                    className={`w-full flex items-center ${sidebarCollapsed ? 'justify-center px-0 py-3' : 'gap-3 px-4 py-3'} rounded-2xl text-sm transition ${active ? theme.navActive : theme.navIdle}`}
+                  >
+                    <Icon className="w-5 h-5 shrink-0" />
+                    {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
                   </button>
                 );
               })}
             </nav>
           </div>
 
-          <div className={`p-3.5 rounded-2xl ${theme.subCard} flex items-center gap-3`}>
+          <div
+            className={`${sidebarCollapsed ? 'p-2.5 justify-center' : 'p-3.5 gap-3'} rounded-2xl ${theme.subCard} flex items-center`}
+            title="تانجی | TANGIE"
+          >
             <TangieBrandIcon variant={isDark ? 'orange' : 'black'} className="w-9 h-9 shrink-0" />
-            <div className="min-w-0">
-              <div className={`text-xs font-black ${theme.textMain} truncate`}>تانجی | TANGIE</div>
-              <div className={`text-[10px] ${theme.textMuted} truncate`} dir="ltr">Create Intelligence That Cares</div>
-            </div>
+            {!sidebarCollapsed && (
+              <div className="min-w-0">
+                <div className={`text-xs font-black ${theme.textMain} truncate`}>تانجی | TANGIE</div>
+                <div className={`text-[10px] ${theme.textMuted} truncate`} dir="ltr">Create Intelligence That Cares</div>
+              </div>
+            )}
           </div>
         </aside>
 
@@ -1391,7 +1591,7 @@ export default function App() {
           <header className={`sticky top-0 z-30 px-4 lg:px-8 py-3.5 flex items-center justify-between gap-3 ${theme.headerBg}`}>
             <div className="flex items-center gap-2.5 lg:hidden">
               <div className={`w-10 h-10 rounded-2xl flex items-center justify-center ${theme.logoBox}`}>
-                {isCatTheme ? <TangieBrandIcon variant="orange" className="w-10 h-10 drop-shadow-sm" /> : <AppProductLogo variant={isDark ? 'dark' : 'light'} className="w-10 h-10 drop-shadow-sm" />}
+                <AppProductLogo variant={isDark ? 'dark' : 'light'} className="w-10 h-10 drop-shadow-sm" />
               </div>
               <div>
                 <h1 className={`text-base font-black ${theme.textMain}`}>دونگ‌گو</h1>
@@ -1405,7 +1605,7 @@ export default function App() {
             </div>
 
             <div className="flex items-center gap-2">
-              {isCatTheme && <TangieMascot privacyMode={privacyMode} className="w-9 h-9 hidden sm:block" />}
+              {isCatTheme && <TangieMinimalCatBadge privacyMode={privacyMode} className="w-9 h-9 hidden sm:flex" />}
               <button onClick={() => setPrivacyMode((p) => !p)} title="حالت حریم خصوصی" className={`p-2.5 rounded-xl ${theme.secondaryBtn} transition`}>
                 {privacyMode ? <EyeOff className="w-4 h-4 text-orange-500" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -1425,9 +1625,17 @@ export default function App() {
           <main className="p-4 lg:p-8 max-w-6xl w-full mx-auto space-y-6">
             {activeTab === 'dashboard' && (
               <div className="space-y-6">
-                <div className={`${theme.heroCard} p-6 relative overflow-hidden`}>
-                  <div className="flex flex-wrap items-center justify-between gap-4 relative z-10">
-                    <div>
+                <div className={`relative ${isCatTheme ? 'mt-11' : ''}`}>
+                  {isCatTheme && <SleepingCatOnCard privacyMode={privacyMode} />}
+                  <div className={`${theme.heroCard} p-6 relative overflow-hidden`}>
+                    {isCatTheme && (
+                      <div
+                        className="pointer-events-none absolute -bottom-6 -left-6 w-36 h-36 rounded-full bg-orange-300/15 blur-2xl"
+                        aria-hidden="true"
+                      />
+                    )}
+                    <div className="flex flex-wrap items-center justify-between gap-4 relative z-10">
+                      <div>
                       <div className="text-xs opacity-80 font-bold flex items-center gap-1.5"><Wallet className="w-4 h-4" /><span>موجودی واقعی قابل خرج (پس از کسر اقساط ماه)</span></div>
                       <div className="text-3xl sm:text-4xl font-black mt-2 tracking-tight">{showMoney(realAvailableBalance)} <span className="text-sm font-bold opacity-80">تومان</span></div>
                       <div className="text-xs opacity-80 mt-2">موجودی کل کارت‌ها: {showMoney(totalBankBalance)} ت • اقساط باقی‌مانده: {showMoney(unpaidBillsTotal)} ت</div>
@@ -1437,6 +1645,7 @@ export default function App() {
                       <button onClick={() => openManualDraft('personal')} className="bg-white/15 hover:bg-white/25 text-white font-bold text-xs px-4 py-3 rounded-2xl flex items-center gap-1.5 backdrop-blur"><Plus className="w-4 h-4" /><span>ثبت دستی</span></button>
                     </div>
                   </div>
+                </div>
                 </div>
 
                 <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
