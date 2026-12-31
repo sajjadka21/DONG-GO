@@ -302,6 +302,144 @@ function TangieMinimalCatBadge({ privacyMode = false, className = 'w-9 h-9' }) {
   );
 }
 
+function PatternLock({ onComplete, dark = false, error = false, size = 236 }) {
+  const [selected, setSelected] = useState([]);
+  const [isDrawing, setIsDrawing] = useState(false);
+  const [pointer, setPointer] = useState(null);
+  const containerRef = useRef(null);
+
+  const dots = useMemo(() => {
+    const pad = size * 0.17;
+    const step = (size - pad * 2) / 2;
+    const list = [];
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 3; c++) {
+        list.push({ id: r * 3 + c, x: pad + c * step, y: pad + r * step });
+      }
+    }
+    return list;
+  }, [size]);
+
+  const getLocalPoint = (e) => {
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (!rect) return null;
+    const clientX = e.clientX ?? e.touches?.[0]?.clientX ?? 0;
+    const clientY = e.clientY ?? e.touches?.[0]?.clientY ?? 0;
+    return { x: clientX - rect.left, y: clientY - rect.top };
+  };
+
+  const hitDot = (pt) => {
+    if (!pt) return null;
+    const hitRadius = size * 0.125;
+    for (const d of dots) {
+      if (Math.hypot(pt.x - d.x, pt.y - d.y) <= hitRadius) return d;
+    }
+    return null;
+  };
+
+  const handleStart = (e) => {
+    e.preventDefault();
+    const pt = getLocalPoint(e);
+    const d = hitDot(pt);
+    if (!d) return;
+    setIsDrawing(true);
+    setSelected([d.id]);
+    setPointer(pt);
+  };
+
+  const handleMove = (e) => {
+    if (!isDrawing) return;
+    e.preventDefault();
+    const pt = getLocalPoint(e);
+    setPointer(pt);
+    const d = hitDot(pt);
+    if (d) {
+      setSelected((prev) => (prev.includes(d.id) ? prev : [...prev, d.id]));
+    }
+  };
+
+  const finishDraw = () => {
+    if (!isDrawing) return;
+    setIsDrawing(false);
+    setPointer(null);
+    if (selected.length > 0) {
+      onComplete?.(selected.join('-'), selected.length);
+    }
+    setTimeout(() => setSelected([]), 240);
+  };
+
+  const strokeColor = error ? '#F43F5E' : '#F97316';
+
+  return (
+    <div
+      ref={containerRef}
+      style={{ width: size, height: size, touchAction: 'none' }}
+      onPointerDown={handleStart}
+      onPointerMove={handleMove}
+      onPointerUp={finishDraw}
+      onPointerCancel={finishDraw}
+      onPointerLeave={finishDraw}
+      className={`relative mx-auto select-none rounded-3xl border transition-colors ${
+        dark ? 'bg-slate-800/70 border-slate-700' : 'bg-slate-50 border-slate-200'
+      }`}
+      aria-label="صفحه رسم الگوی امنیتی"
+    >
+      <svg width={size} height={size} className="absolute inset-0 pointer-events-none">
+        {selected.length > 1 &&
+          selected.slice(1).map((id, i) => {
+            const a = dots[selected[i]];
+            const b = dots[id];
+            return (
+              <line
+                key={`${selected[i]}-${id}`}
+                x1={a.x}
+                y1={a.y}
+                x2={b.x}
+                y2={b.y}
+                stroke={strokeColor}
+                strokeWidth="5"
+                strokeLinecap="round"
+                opacity="0.85"
+              />
+            );
+          })}
+        {isDrawing && selected.length > 0 && pointer && (
+          <line
+            x1={dots[selected[selected.length - 1]].x}
+            y1={dots[selected[selected.length - 1]].y}
+            x2={pointer.x}
+            y2={pointer.y}
+            stroke={strokeColor}
+            strokeWidth="4"
+            strokeLinecap="round"
+            opacity="0.45"
+          />
+        )}
+        {dots.map((d) => {
+          const active = selected.includes(d.id);
+          return (
+            <g key={d.id}>
+              <circle
+                cx={d.x}
+                cy={d.y}
+                r={active ? 18 : 13}
+                fill={active ? strokeColor : dark ? '#334155' : '#CBD5E1'}
+                opacity={active ? 0.22 : 0.45}
+              />
+              <circle
+                cx={d.x}
+                cy={d.y}
+                r={active ? 7.5 : 5.5}
+                fill={active ? strokeColor : dark ? '#94A3B8' : '#64748B'}
+              />
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
+}
+
 function SmartWaveIcon({ className = 'w-5 h-5' }) {
   return (
     <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
@@ -587,6 +725,7 @@ const CHALLENGE_TEMPLATES = [
 
 const CATEGORIES = ['غذا', 'کافه', 'رفت‌وآمد', 'خرید خونه', 'تفریح', 'سفر', 'عمومی'];
 const PIE_COLORS = ['#F97316', '#10B981', '#3B82F6', '#8B5CF6', '#EC4899', '#F59E0B', '#64748B'];
+const DEFAULT_WORKER_URL = (import.meta.env.VITE_WORKER_API_URL || '').trim();
 const STORAGE_KEY = 'donggo_tangie_v3';
 
 function loadInitial(key, fallback) {
@@ -942,19 +1081,35 @@ export default function App() {
   const [contacts, setContacts] = useState(() => loadInitial('contacts', DEMO_CONTACTS));
   const [activeGroupId, setActiveGroupId] = useState(() => loadInitial('activeGroupId', DEMO_GROUPS[0].id));
   const [appPin, setAppPin] = useState(() => loadInitial('appPin', ''));
+  const [appPattern, setAppPattern] = useState(() => loadInitial('appPattern', ''));
+  const [lockType, setLockType] = useState(() => {
+    const saved = loadInitial('lockType', '');
+    if (saved) return saved;
+    return loadInitial('appPin', '') ? 'pin' : 'none';
+  });
   const [privacyMode, setPrivacyMode] = useState(() => loadInitial('privacyMode', false));
   const [themeId, setThemeId] = useState(() => loadInitial('themeId', 'modern'));
-  const [workerUrl, setWorkerUrl] = useState(() => loadInitial('workerUrl', ''));
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => loadInitial('sidebarCollapsed', false));
 
   const theme = THEMES[themeId] || THEMES.modern;
   const isDark = theme.isDark;
   const isCatTheme = themeId === 'tangie';
 
+  const hasActiveLock =
+    (lockType === 'pin' && Boolean(appPin)) || (lockType === 'pattern' && Boolean(appPattern));
   const [activeTab, setActiveTab] = useState('dashboard');
-  const [isLocked, setIsLocked] = useState(() => Boolean(loadInitial('appPin', '')));
+  const [isLocked, setIsLocked] = useState(() => {
+    const savedType = loadInitial('lockType', loadInitial('appPin', '') ? 'pin' : 'none');
+    if (savedType === 'pin') return Boolean(loadInitial('appPin', ''));
+    if (savedType === 'pattern') return Boolean(loadInitial('appPattern', ''));
+    return false;
+  });
   const [pinInput, setPinInput] = useState('');
   const [newPinDraft, setNewPinDraft] = useState('');
+  const [lockModeDraft, setLockModeDraft] = useState(() =>
+    loadInitial('lockType', 'pin') === 'pattern' ? 'pattern' : 'pin'
+  );
+  const [lockError, setLockError] = useState(false);
   const [toast, setToast] = useState(null);
 
   const [showSmartModal, setShowSmartModal] = useState(false);
@@ -1037,16 +1192,17 @@ export default function App() {
           contacts,
           activeGroupId,
           appPin,
+          appPattern,
+          lockType,
           privacyMode,
           themeId,
-          workerUrl,
           sidebarCollapsed,
         })
       );
     } catch {
       // Ignore quota errors
     }
-  }, [accounts, personalTx, shortcuts, budgets, bills, savingsGoals, groups, contacts, activeGroupId, appPin, privacyMode, themeId, workerUrl, sidebarCollapsed]);
+  }, [accounts, personalTx, shortcuts, budgets, bills, savingsGoals, groups, contacts, activeGroupId, appPin, appPattern, lockType, privacyMode, themeId, sidebarCollapsed]);
 
   const showToast = (msg, type = 'success') => {
     setToast({ msg, type });
@@ -1128,9 +1284,9 @@ export default function App() {
     if (!text) return;
     setIsParsing(true);
 
-    if (workerUrl.trim() && activeGroup) {
+    if (DEFAULT_WORKER_URL && activeGroup) {
       try {
-        const res = await fetch(workerUrl.trim(), {
+        const res = await fetch(DEFAULT_WORKER_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -1713,7 +1869,7 @@ export default function App() {
   };
 
   const handleDownloadJsonBackup = () => {
-    const data = JSON.stringify({ accounts, personalTx, shortcuts, budgets, bills, savingsGoals, groups, contacts, activeGroupId, themeId, workerUrl }, null, 2);
+    const data = JSON.stringify({ accounts, personalTx, shortcuts, budgets, bills, savingsGoals, groups, contacts, activeGroupId, themeId }, null, 2);
     downloadFile(data, 'donggo-backup.json', 'application/json');
     showToast('فایل بکاپ کامل JSON دانلود شد.');
   };
@@ -1735,7 +1891,6 @@ export default function App() {
         if (parsed.contacts) setContacts(parsed.contacts);
         if (parsed.activeGroupId) setActiveGroupId(parsed.activeGroupId);
         if (parsed.themeId && THEMES[parsed.themeId]) setThemeId(parsed.themeId);
-        if (parsed.workerUrl !== undefined) setWorkerUrl(parsed.workerUrl);
         showToast('اطلاعات از فایل بکاپ با موفقیت بازیابی شد!');
       } catch {
         showToast('فایل بکاپ معتبر نیست.', 'error');
@@ -1760,48 +1915,86 @@ export default function App() {
     setContacts(DEMO_CONTACTS);
     setActiveGroupId(DEMO_GROUPS[0].id);
     setAppPin('');
+    setAppPattern('');
+    setLockType('none');
     setPrivacyMode(false);
     setThemeId('modern');
-    setWorkerUrl('');
     showToast('تمام داده‌ها به حالت دمو بازنشانی شد.', 'info');
   };
 
-  if (isLocked && appPin) {
+  if (isLocked && hasActiveLock) {
     return (
       <div dir="rtl" className="min-h-screen bg-[#0F172A] text-white flex flex-col items-center justify-center p-6">
         <div className="w-full max-w-xs text-center space-y-5">
           <div className="flex flex-col items-center">
             <AppProductLogo variant="dark" className="w-16 h-16 drop-shadow-xl" />
             <h1 className="text-xl font-black mt-3">دونگ‌گو</h1>
-            <p className="text-[11px] text-orange-400 font-bold mt-0.5" dir="ltr">DONG-GO • Powered by TANGIE</p>
-            <p className="text-xs text-slate-400 mt-1.5">رمز ۴ رقمی خود را وارد کنید</p>
+            <p className="text-xs text-slate-400 mt-1.5">
+              {lockType === 'pattern' ? 'الگوی امنیتی خود را رسم کنید' : 'رمز ۴ رقمی خود را وارد کنید'}
+            </p>
           </div>
-          <input
-            type="password"
-            maxLength={4}
-            value={pinInput}
-            onChange={(e) => {
-              const v = toEnglishDigits(e.target.value).replace(/\D/g, '');
-              setPinInput(v);
-              if (v === appPin) {
-                setIsLocked(false);
-                setPinInput('');
-              }
-            }}
-            placeholder="••••"
-            className="w-full text-center tracking-[0.8em] text-2xl font-black bg-slate-800 border border-slate-700 rounded-2xl py-3.5 focus:outline-none focus:border-orange-500"
-          />
-          <button
-            onClick={() => {
-              if (pinInput === appPin) {
-                setIsLocked(false);
-                setPinInput('');
-              } else setPinInput('');
-            }}
-            className="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 rounded-2xl text-sm"
-          >
-            باز کردن قفل
-          </button>
+
+          {lockType === 'pattern' ? (
+            <div className="space-y-3">
+              <PatternLock
+                dark
+                error={lockError}
+                onComplete={(pat) => {
+                  if (pat === appPattern) {
+                    setLockError(false);
+                    setIsLocked(false);
+                  } else {
+                    setLockError(true);
+                    setTimeout(() => setLockError(false), 600);
+                  }
+                }}
+              />
+              {lockError && <div className="text-xs font-bold text-rose-400">الگو اشتباه است؛ دوباره تلاش کنید.</div>}
+            </div>
+          ) : (
+            <div className="space-y-3">
+              <input
+                type="password"
+                maxLength={4}
+                value={pinInput}
+                onChange={(e) => {
+                  const v = toEnglishDigits(e.target.value).replace(/\D/g, '');
+                  setPinInput(v);
+                  if (v === appPin) {
+                    setLockError(false);
+                    setIsLocked(false);
+                    setPinInput('');
+                  } else if (v.length === 4) {
+                    setLockError(true);
+                    setTimeout(() => {
+                      setPinInput('');
+                      setLockError(false);
+                    }, 500);
+                  }
+                }}
+                placeholder="••••"
+                className={`w-full text-center tracking-[0.8em] text-2xl font-black bg-slate-800 border rounded-2xl py-3.5 focus:outline-none ${
+                  lockError ? 'border-rose-500 text-rose-400' : 'border-slate-700 focus:border-orange-500'
+                }`}
+              />
+              {lockError && <div className="text-xs font-bold text-rose-400">رمز اشتباه است.</div>}
+              <button
+                onClick={() => {
+                  if (pinInput === appPin) {
+                    setIsLocked(false);
+                    setPinInput('');
+                  } else {
+                    setLockError(true);
+                    setPinInput('');
+                    setTimeout(() => setLockError(false), 500);
+                  }
+                }}
+                className="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 rounded-2xl text-sm"
+              >
+                باز کردن قفل
+              </button>
+            </div>
+          )}
         </div>
       </div>
     );
@@ -2585,29 +2778,110 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className={`${theme.card} p-5 space-y-3`}>
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className={`font-extrabold text-sm ${theme.textMain} flex items-center gap-2`}><Cloud className="w-4 h-4 text-orange-500" /><span>اتصال به Cloudflare Workers AI (اختیاری)</span></h3>
-                    <span className={`text-[10px] font-black px-2.5 py-0.5 rounded-full ${workerUrl.trim() ? 'bg-emerald-500/15 text-emerald-500' : theme.accentSoft}`}>{workerUrl.trim() ? 'متصل به کلادفلر' : 'موتور هوشمند آفلاین'}</span>
+                <div className={`${theme.card} p-5 space-y-4`}>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className={`font-extrabold text-sm ${theme.textMain} flex items-center gap-2`}>
+                      <KeyRound className="w-4 h-4 text-orange-500" />
+                      <span>قفل امنیتی برنامه (رمز عددی یا الگو)</span>
+                    </h3>
+                    <span className={`text-[10px] font-black px-2.5 py-0.5 rounded-full ${hasActiveLock ? 'bg-emerald-500/15 text-emerald-500' : theme.accentSoft}`}>
+                      {lockType === 'pattern' && appPattern ? 'فعال: الگو (پترن)' : lockType === 'pin' && appPin ? 'فعال: رمز ۴ رقمی' : 'غیرفعال'}
+                    </span>
                   </div>
-                  <div className="flex flex-wrap gap-2">
-                    <input type="url" dir="ltr" value={workerUrl} onChange={(e) => setWorkerUrl(e.target.value)} placeholder="https://donggo-api.your-subdomain.workers.dev/api/parse-expense" className={`flex-1 min-w-[220px] ${theme.input} rounded-xl px-3.5 py-2.5 text-xs font-mono`} />
-                    {workerUrl && <button onClick={() => { setWorkerUrl(''); showToast('اتصال کلادفلر پاک شد.', 'info'); }} className="bg-rose-500/15 text-rose-500 text-xs font-bold px-3.5 py-2.5 rounded-xl">پاک کردن</button>}
-                  </div>
-                </div>
 
-                <div className={`${theme.card} p-5 space-y-3`}>
-                  <h3 className={`font-extrabold text-sm ${theme.textMain} flex items-center gap-2`}><KeyRound className="w-4 h-4 text-orange-500" /><span>قفل امنیتی ۴ رقمی</span></h3>
-                  <div className="flex flex-wrap gap-2">
-                    <input type="password" maxLength={4} value={newPinDraft} onChange={(e) => setNewPinDraft(toEnglishDigits(e.target.value).replace(/\D/g, ''))} placeholder="رمز ۴ رقمی جدید" className={`w-44 ${theme.input} rounded-xl px-3.5 py-2.5 text-xs`} />
-                    <button onClick={() => { if (newPinDraft.length !== 4) { showToast('رمز باید دقیقاً ۴ رقم باشد.', 'error'); return; } setAppPin(newPinDraft); setNewPinDraft(''); showToast('قفل امنیتی فعال شد!'); }} className={`${theme.primaryBtn} text-xs font-bold px-4 py-2.5 rounded-xl`}>تنظیم رمز</button>
-                    {appPin && (
-                      <>
-                        <button onClick={() => setIsLocked(true)} className={`${theme.secondaryBtn} text-xs font-bold px-4 py-2.5 rounded-xl flex items-center gap-1`}><Lock className="w-3.5 h-3.5" /><span>قفل فوری</span></button>
-                        <button onClick={() => { setAppPin(''); showToast('قفل امنیتی غیرفعال شد.', 'info'); }} className="bg-rose-500/15 text-rose-500 text-xs font-bold px-4 py-2.5 rounded-xl">حذف رمز</button>
-                      </>
-                    )}
+                  <div className={`inline-flex p-1 rounded-xl ${theme.subCard} gap-1`}>
+                    <button
+                      type="button"
+                      onClick={() => setLockModeDraft('pin')}
+                      className={`px-4 py-2 rounded-lg text-xs font-bold transition ${
+                        lockModeDraft === 'pin' ? theme.primaryBtn : theme.textMuted
+                      }`}
+                    >
+                      رمز عددی (۴ رقم)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setLockModeDraft('pattern')}
+                      className={`px-4 py-2 rounded-lg text-xs font-bold transition ${
+                        lockModeDraft === 'pattern' ? theme.primaryBtn : theme.textMuted
+                      }`}
+                    >
+                      الگو (پترن)
+                    </button>
                   </div>
+
+                  {lockModeDraft === 'pin' ? (
+                    <div className="flex flex-wrap gap-2">
+                      <input
+                        type="password"
+                        maxLength={4}
+                        value={newPinDraft}
+                        onChange={(e) => setNewPinDraft(toEnglishDigits(e.target.value).replace(/\D/g, ''))}
+                        placeholder="رمز ۴ رقمی جدید"
+                        className={`w-44 ${theme.input} rounded-xl px-3.5 py-2.5 text-xs tracking-widest`}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (newPinDraft.length !== 4) {
+                            showToast('رمز باید دقیقاً ۴ رقم باشد.', 'error');
+                            return;
+                          }
+                          setAppPin(newPinDraft);
+                          setLockType('pin');
+                          setNewPinDraft('');
+                          showToast('قفل عددی ۴ رقمی فعال شد!');
+                        }}
+                        className={`${theme.primaryBtn} text-xs font-bold px-4 py-2.5 rounded-xl`}
+                      >
+                        تنظیم رمز عددی
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      <p className={`text-xs ${theme.textMuted}`}>انگشت یا موس را روی حداقل ۴ نقطه بکشید تا الگوی قفل ذخیره شود:</p>
+                      <div className="flex justify-start">
+                        <PatternLock
+                          dark={isDark}
+                          size={220}
+                          onComplete={(pat, count) => {
+                            if (count < 4) {
+                              showToast('الگو باید حداقل از ۴ نقطه عبور کند.', 'error');
+                              return;
+                            }
+                            setAppPattern(pat);
+                            setLockType('pattern');
+                            showToast('قفل الگویی (پترن) با موفقیت فعال شد!');
+                          }}
+                        />
+                      </div>
+                    </div>
+                  )}
+
+                  {hasActiveLock && (
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setIsLocked(true)}
+                        className={`${theme.secondaryBtn} text-xs font-bold px-4 py-2.5 rounded-xl flex items-center gap-1.5`}
+                      >
+                        <Lock className="w-3.5 h-3.5" />
+                        <span>قفل فوری</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setAppPin('');
+                          setAppPattern('');
+                          setLockType('none');
+                          showToast('قفل امنیتی غیرفعال شد.', 'info');
+                        }}
+                        className="bg-rose-500/15 text-rose-500 text-xs font-bold px-4 py-2.5 rounded-xl"
+                      >
+                        حذف قفل
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 <div className={`${theme.card} p-5 space-y-3`}>
