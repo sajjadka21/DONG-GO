@@ -40,8 +40,7 @@ import {
   FileSpreadsheet,
   Receipt,
   CheckCircle2,
-  PanelRightClose,
-  PanelRightOpen,
+  Menu,
   BookUser,
   Search,
   Building2,
@@ -1005,6 +1004,7 @@ export default function App() {
   const [showChallengeModal, setShowChallengeModal] = useState(false);
   const [showWrappedModal, setShowWrappedModal] = useState(false);
   const [wrappedSlide, setWrappedSlide] = useState(0);
+  const [showMobileMenu, setShowMobileMenu] = useState(false);
 
   const [showAddShortcut, setShowAddShortcut] = useState(false);
   const [newScLabel, setNewScLabel] = useState('');
@@ -1866,69 +1866,78 @@ export default function App() {
       <div className="flex min-h-screen">
         <aside
           className={`hidden lg:flex flex-col justify-between shrink-0 sticky top-0 h-screen transition-all duration-300 ease-in-out ${
-            sidebarCollapsed ? 'w-[84px] p-3' : 'w-72 p-5'
+            sidebarCollapsed ? 'w-[76px] px-2.5 py-4' : 'w-64 px-4 py-5'
           } ${theme.sidebarBg}`}
         >
-          <div className="space-y-6">
-            <div className={`flex items-center ${sidebarCollapsed ? 'justify-center' : 'justify-between'} gap-2`}>
-              <div className={`flex items-center gap-3 min-w-0 ${sidebarCollapsed ? 'justify-center' : ''}`}>
-                <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${theme.logoBox}`}>
-                  <AppProductLogo variant={isDark ? 'dark' : 'light'} className="w-11 h-11 drop-shadow-sm" />
-                </div>
-                {!sidebarCollapsed && (
-                  <div className="min-w-0">
-                    <h1 className={`text-lg font-black ${theme.textMain} flex items-center gap-1.5`}>
-                      <span>دونگ‌گو</span>
-                      <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${theme.accentSoft}`} dir="ltr">DONG-GO</span>
-                    </h1>
-                    <p className={`text-[11px] ${theme.textMuted} font-medium truncate`}>{isCatTheme ? 'نسخه گربه‌ای تانجی' : 'حساب‌کتاب و دونگ هوشمند صوتی'}</p>
-                  </div>
-                )}
+          <div className="space-y-5">
+            <button
+              type="button"
+              onClick={() => setSidebarCollapsed((v) => !v)}
+              title={sidebarCollapsed ? 'باز کردن منو' : 'بستن منو'}
+              aria-label={sidebarCollapsed ? 'باز کردن منو' : 'بستن منو'}
+              className={`w-full flex items-center ${sidebarCollapsed ? 'justify-center' : 'gap-3 px-1'} py-1 rounded-2xl text-right transition group`}
+            >
+              <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 ${theme.logoBox}`}>
+                <AppProductLogo variant={isDark ? 'dark' : 'light'} className="w-10 h-10" />
               </div>
               {!sidebarCollapsed && (
-                <button
-                  onClick={() => setSidebarCollapsed(true)}
-                  title="بستن منو"
-                  aria-label="بستن منو"
-                  className={`p-2 rounded-xl ${theme.secondaryBtn} shrink-0 transition`}
-                >
-                  <PanelRightClose className="w-4 h-4" />
-                </button>
+                <div className="min-w-0">
+                  <div className={`text-lg font-black leading-tight ${theme.textMain}`}>دونگ‌گو</div>
+                  <div className={`text-[11px] ${theme.textMuted} font-medium mt-0.5 truncate`}>
+                    {isCatTheme ? 'نسخه گربه‌ای تانجی' : 'دونگ و مالی هوشمند'}
+                  </div>
+                </div>
               )}
-            </div>
-
-            {sidebarCollapsed && (
-              <button
-                onClick={() => setSidebarCollapsed(false)}
-                title="باز کردن منو"
-                aria-label="باز کردن منو"
-                className={`w-full py-2.5 rounded-xl ${theme.secondaryBtn} flex items-center justify-center transition`}
-              >
-                <PanelRightOpen className="w-4 h-4" />
-              </button>
-            )}
-
-            <button
-              onClick={() => setShowSmartModal(true)}
-              title="ثبت هوشمند (صدا / متن)"
-              className={`w-full ${theme.primaryBtn} ${sidebarCollapsed ? 'py-3 px-0' : 'py-3.5 px-4'} rounded-2xl font-extrabold text-sm flex items-center justify-center gap-2.5 transition active:scale-95`}
-            >
-              <SmartWaveIcon className="w-5 h-5 shrink-0" />
-              {!sidebarCollapsed && <span>ثبت هوشمند (صدا / متن)</span>}
             </button>
 
-            <nav className="space-y-1.5">
-              {navItems.map((item) => {
+            <button
+              type="button"
+              onClick={() => setShowSmartModal(true)}
+              title="ثبت هوشمند با صدا یا متن"
+              className={`w-full ${theme.primaryBtn} ${sidebarCollapsed ? 'h-11 px-0' : 'py-3 px-4'} rounded-2xl font-extrabold text-sm flex items-center justify-center gap-2 transition active:scale-95`}
+            >
+              <SmartWaveIcon className="w-5 h-5 shrink-0" />
+              {!sidebarCollapsed && <span>ثبت هوشمند</span>}
+            </button>
+
+            <nav className="space-y-1">
+              {navItems.slice(0, 4).map((item) => {
                 const Icon = item.icon;
                 const active = activeTab === item.id;
                 return (
                   <button
                     key={item.id}
+                    type="button"
                     onClick={() => setActiveTab(item.id)}
                     title={item.label}
-                    className={`w-full flex items-center ${sidebarCollapsed ? 'justify-center px-0 py-3' : 'gap-3 px-4 py-3'} rounded-2xl text-sm transition ${active ? theme.navActive : theme.navIdle}`}
+                    className={`w-full relative flex items-center ${sidebarCollapsed ? 'justify-center h-11 px-0' : 'gap-3 px-3.5 py-2.5'} rounded-xl text-[13px] transition ${active ? theme.navActive : `${theme.navIdle} font-semibold`}`}
                   >
-                    <Icon className="w-5 h-5 shrink-0" />
+                    {active && !sidebarCollapsed && (
+                      <span className="absolute right-0 top-2 bottom-2 w-1 rounded-l-full bg-orange-500" />
+                    )}
+                    <Icon className="w-[18px] h-[18px] shrink-0" />
+                    {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
+                  </button>
+                );
+              })}
+
+              <div className={`my-3 border-t ${theme.border}`} />
+
+              {navItems.slice(4).map((item) => {
+                const Icon = item.icon;
+                const active = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveTab(item.id)}
+                    title={item.label}
+                    className={`w-full relative flex items-center ${sidebarCollapsed ? 'justify-center h-11 px-0' : 'gap-3 px-3.5 py-2.5'} rounded-xl text-[13px] transition ${active ? theme.navActive : `${theme.navIdle} font-semibold`}`}
+                  >
+                    {active && !sidebarCollapsed && (
+                      <span className="absolute right-0 top-2 bottom-2 w-1 rounded-l-full bg-orange-500" />
+                    )}
+                    <Icon className="w-[18px] h-[18px] shrink-0" />
                     {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
                   </button>
                 );
@@ -1937,28 +1946,28 @@ export default function App() {
           </div>
 
           <div
-            className={`${sidebarCollapsed ? 'p-2.5 justify-center' : 'p-3.5 gap-3'} rounded-2xl ${theme.subCard} flex items-center`}
-            title="تانجی | TANGIE"
+            className={`${sidebarCollapsed ? 'p-2 justify-center' : 'p-3 gap-2.5'} rounded-2xl ${theme.subCard} flex items-center`}
+            title="گروه فناوری تانجی"
           >
-            <TangieBrandIcon variant={isDark ? 'orange' : 'black'} className="w-9 h-9 shrink-0" />
+            <TangieBrandIcon variant={isDark ? 'orange' : 'black'} className="w-8 h-8 shrink-0" />
             {!sidebarCollapsed && (
               <div className="min-w-0">
-                <div className={`text-xs font-black ${theme.textMain} truncate`}>تانجی | TANGIE</div>
-                <div className={`text-[10px] ${theme.textMuted} truncate`} dir="ltr">Create Intelligence That Cares</div>
+                <div className={`text-xs font-black ${theme.textMain} truncate`}>محصولی از تانجی</div>
+                <div className={`text-[10px] ${theme.textMuted} truncate`}>هوش مصنوعی همراه شما</div>
               </div>
             )}
           </div>
         </aside>
 
         <div className="flex-1 flex flex-col min-w-0">
-          <header className={`sticky top-0 z-30 px-4 lg:px-8 py-3.5 flex items-center justify-between gap-3 ${theme.headerBg}`}>
-            <div className="flex items-center gap-2.5 lg:hidden">
-              <div className={`w-10 h-10 rounded-2xl flex items-center justify-center ${theme.logoBox}`}>
-                <AppProductLogo variant={isDark ? 'dark' : 'light'} className="w-10 h-10 drop-shadow-sm" />
+          <header className={`sticky top-0 z-30 px-4 lg:px-8 py-3 flex items-center justify-between gap-3 ${theme.headerBg}`}>
+            <div className="flex items-center gap-2.5 lg:hidden min-w-0">
+              <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${theme.logoBox}`}>
+                <AppProductLogo variant={isDark ? 'dark' : 'light'} className="w-9 h-9" />
               </div>
-              <div>
-                <h1 className={`text-base font-black ${theme.textMain}`}>دونگ‌گو</h1>
-                <p className={`text-[10px] ${theme.textMuted} font-medium`}>از تانجی • {theme.name}</p>
+              <div className="min-w-0">
+                <h1 className={`text-sm font-black leading-tight ${theme.textMain} truncate`}>دونگ‌گو</h1>
+                <p className={`text-[10px] ${theme.textMuted} font-medium truncate`}>{navItems.find((i) => i.id === activeTab)?.label}</p>
               </div>
             </div>
 
@@ -1967,23 +1976,17 @@ export default function App() {
               <span className={`text-xs px-2.5 py-1 rounded-full ${theme.accentSoft} font-bold`}>امروز: {getTodayLabel()}</span>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               {isCatTheme && <TangieMinimalCatBadge privacyMode={privacyMode} className="w-9 h-9 hidden sm:flex" />}
-              <button onClick={() => setPrivacyMode((p) => !p)} title="حالت حریم خصوصی" className={`p-2.5 rounded-xl ${theme.secondaryBtn} transition`}>
+              <button onClick={() => setPrivacyMode((p) => !p)} title="حالت حریم خصوصی" className={`w-9 h-9 rounded-xl ${theme.secondaryBtn} flex items-center justify-center transition`}>
                 {privacyMode ? <EyeOff className="w-4 h-4 text-orange-500" /> : <Eye className="w-4 h-4" />}
               </button>
-              <button onClick={() => setShowThemeModal(true)} title="تغییر تم" className={`p-2.5 rounded-xl ${theme.secondaryBtn} transition`}>
+              <button onClick={() => setShowThemeModal(true)} title="تغییر تم" className={`w-9 h-9 rounded-xl ${theme.secondaryBtn} flex items-center justify-center transition`}>
                 <Palette className="w-4 h-4" />
               </button>
-              <button onClick={() => setShowChatDrawer(true)} title="چت هوشمند" className={`p-2.5 rounded-xl ${theme.secondaryBtn} transition flex items-center gap-1.5`}>
+              <button onClick={() => setShowChatDrawer(true)} title="چت هوشمند" className={`h-9 px-2.5 sm:px-3 rounded-xl ${theme.secondaryBtn} transition flex items-center gap-1.5`}>
                 <MessagesSquare className="w-4 h-4 text-orange-500" />
-                <span className="hidden sm:inline text-xs font-bold">دستیار AI</span>
-              </button>
-              <button onClick={() => setActiveTab('contacts')} title="مخاطبین" className={`lg:hidden p-2.5 rounded-xl ${activeTab === 'contacts' ? theme.primaryBtn : theme.secondaryBtn} transition`}>
-                <BookUser className="w-4 h-4" />
-              </button>
-              <button onClick={() => setActiveTab('settings')} title="تنظیمات" className={`lg:hidden p-2.5 rounded-xl ${activeTab === 'settings' ? theme.primaryBtn : theme.secondaryBtn} transition`}>
-                <SlidersHorizontal className="w-4 h-4" />
+                <span className="hidden sm:inline text-xs font-bold">دستیار هوشمند</span>
               </button>
             </div>
           </header>
@@ -2634,23 +2637,135 @@ export default function App() {
         </div>
       </div>
 
-      <nav className={`lg:hidden fixed bottom-0 left-0 right-0 z-30 border-t ${theme.headerBg} px-2 py-2 flex items-center justify-around`}>
-        {navItems.slice(0, 2).map((item) => {
+      <nav
+        className={`lg:hidden fixed bottom-3 left-3 right-3 z-30 rounded-2xl border shadow-xl backdrop-blur-xl px-1.5 py-1.5 grid grid-cols-5 items-center ${
+          isDark ? 'bg-[#0F172A]/92 border-slate-700/80' : 'bg-white/92 border-slate-200/80'
+        }`}
+      >
+        {[navItems[0], navItems[1]].map((item) => {
           const Icon = item.icon;
           const active = activeTab === item.id;
           return (
-            <button key={item.id} onClick={() => setActiveTab(item.id)} className={`flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[10px] font-bold ${active ? 'text-orange-500' : theme.textMuted}`}><Icon className="w-5 h-5" /><span>{item.label}</span></button>
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => { setActiveTab(item.id); setShowMobileMenu(false); }}
+              className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[10px] font-bold transition ${
+                active ? 'text-orange-500 bg-orange-500/10' : theme.textMuted
+              }`}
+            >
+              <Icon className="w-5 h-5" />
+              <span>{item.label}</span>
+            </button>
           );
         })}
-        <button onClick={() => setShowSmartModal(true)} className={`-mt-7 w-14 h-14 rounded-2xl ${theme.primaryBtn} flex items-center justify-center shadow-xl`}><SmartWaveIcon className="w-6 h-6" /></button>
-        {navItems.slice(2, 4).map((item) => {
-          const Icon = item.icon;
-          const active = activeTab === item.id;
-          return (
-            <button key={item.id} onClick={() => setActiveTab(item.id)} className={`flex flex-col items-center gap-1 px-3 py-1 rounded-xl text-[10px] font-bold ${active ? 'text-orange-500' : theme.textMuted}`}><Icon className="w-5 h-5" /><span>{item.label}</span></button>
-          );
-        })}
+
+        <div className="flex justify-center">
+          <button
+            type="button"
+            onClick={() => setShowSmartModal(true)}
+            aria-label="ثبت هوشمند"
+            className={`-mt-6 w-13 h-13 w-[52px] h-[52px] rounded-2xl ${theme.primaryBtn} flex items-center justify-center shadow-lg shadow-orange-500/30 active:scale-95 transition`}
+          >
+            <SmartWaveIcon className="w-6 h-6" />
+          </button>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => { setActiveTab('finance'); setShowMobileMenu(false); }}
+          className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[10px] font-bold transition ${
+            activeTab === 'finance' ? 'text-orange-500 bg-orange-500/10' : theme.textMuted
+          }`}
+        >
+          <CreditCard className="w-5 h-5" />
+          <span>مالی</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setShowMobileMenu(true)}
+          className={`flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-xl text-[10px] font-bold transition ${
+            ['contacts', 'autobanks', 'settings'].includes(activeTab) || showMobileMenu
+              ? 'text-orange-500 bg-orange-500/10'
+              : theme.textMuted
+          }`}
+        >
+          <Menu className="w-5 h-5" />
+          <span>بیشتر</span>
+        </button>
       </nav>
+
+      {showMobileMenu && (
+        <div
+          className="lg:hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end"
+          onClick={() => setShowMobileMenu(false)}
+        >
+          <div
+            className={`w-full rounded-t-[28px] p-5 space-y-4 shadow-2xl ${isDark ? 'bg-[#0F172A] text-slate-100' : 'bg-white text-slate-900'}`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="w-10 h-1 rounded-full bg-slate-300/60 mx-auto" />
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <AppProductLogo variant={isDark ? 'dark' : 'light'} className="w-9 h-9" />
+                <div>
+                  <div className="text-sm font-black">منوی کامل دونگ‌گو</div>
+                  <div className={`text-[11px] ${theme.textMuted}`}>دسترسی سریع به همه بخش‌ها</div>
+                </div>
+              </div>
+              <button onClick={() => setShowMobileMenu(false)} className={`p-2 rounded-xl ${theme.secondaryBtn}`}>
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                onClick={() => { setActiveTab('contacts'); setShowMobileMenu(false); }}
+                className={`p-3.5 rounded-2xl ${theme.subCard} flex items-center gap-2.5 text-right transition ${activeTab === 'contacts' ? 'ring-2 ring-orange-500/40' : ''}`}
+              >
+                <BookUser className="w-5 h-5 text-orange-500 shrink-0" />
+                <span className="text-xs font-extrabold">مخاطبین و کارت‌ها</span>
+              </button>
+              <button
+                onClick={() => { setActiveTab('autobanks'); setShowMobileMenu(false); }}
+                className={`p-3.5 rounded-2xl ${theme.subCard} flex items-center gap-2.5 text-right transition ${activeTab === 'autobanks' ? 'ring-2 ring-orange-500/40' : ''}`}
+              >
+                <ScanLine className="w-5 h-5 text-emerald-500 shrink-0" />
+                <span className="text-xs font-extrabold">نوتیف بانکی</span>
+              </button>
+              <button
+                onClick={() => { setActiveTab('settings'); setShowMobileMenu(false); }}
+                className={`p-3.5 rounded-2xl ${theme.subCard} flex items-center gap-2.5 text-right transition ${activeTab === 'settings' ? 'ring-2 ring-orange-500/40' : ''}`}
+              >
+                <SlidersHorizontal className="w-5 h-5 text-blue-500 shrink-0" />
+                <span className="text-xs font-extrabold">تنظیمات و امنیت</span>
+              </button>
+              <button
+                onClick={() => { setShowMobileMenu(false); setWrappedSlide(0); setShowWrappedModal(true); }}
+                className={`p-3.5 rounded-2xl ${theme.subCard} flex items-center gap-2.5 text-right transition`}
+              >
+                <Sparkles className="w-5 h-5 text-amber-500 shrink-0" />
+                <span className="text-xs font-extrabold">گزارش ماهانه من</span>
+              </button>
+              <button
+                onClick={() => { setShowMobileMenu(false); setShowThemeModal(true); }}
+                className={`p-3.5 rounded-2xl ${theme.subCard} flex items-center gap-2.5 text-right transition`}
+              >
+                <Palette className="w-5 h-5 text-purple-500 shrink-0" />
+                <span className="text-xs font-extrabold">تغییر تم ظاهری</span>
+              </button>
+              <button
+                onClick={() => { setShowMobileMenu(false); setShowChatDrawer(true); }}
+                className={`p-3.5 rounded-2xl ${theme.subCard} flex items-center gap-2.5 text-right transition`}
+              >
+                <MessagesSquare className="w-5 h-5 text-orange-500 shrink-0" />
+                <span className="text-xs font-extrabold">دستیار هوشمند</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {showSmartModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
