@@ -42,6 +42,10 @@ import {
   CheckCircle2,
   PanelRightClose,
   PanelRightOpen,
+  BookUser,
+  Search,
+  Building2,
+  Phone,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -424,6 +428,58 @@ const THEMES = {
   },
 };
 
+const IRAN_BANKS = [
+  { name: 'بلوبانک', prefixes: ['621986'] },
+  { name: 'بانک ملت', prefixes: ['610433', '991975'] },
+  { name: 'بانک ملی', prefixes: ['603799'] },
+  { name: 'بانک سامان', prefixes: ['621986'] },
+  { name: 'بانک پاسارگاد', prefixes: ['502229', '639347'] },
+  { name: 'بانک صادرات', prefixes: ['603769'] },
+  { name: 'بانک تجارت', prefixes: ['627353', '585983'] },
+  { name: 'بانک سپه', prefixes: ['589210'] },
+  { name: 'بانک پارسیان', prefixes: ['622106', '639194', '627884'] },
+  { name: 'بانک اقتصاد نوین', prefixes: ['627412'] },
+  { name: 'بانک آینده', prefixes: ['636214'] },
+  { name: 'بانک شهر', prefixes: ['502806', '504706'] },
+  { name: 'بانک مهر ایران', prefixes: ['606373'] },
+  { name: 'بانک رسالت', prefixes: ['504172'] },
+  { name: 'بانک سینا', prefixes: ['639346'] },
+  { name: 'بانک رفاه', prefixes: ['589463'] },
+  { name: 'بانک مسکن', prefixes: ['628023'] },
+  { name: 'بانک کشاورزی', prefixes: ['603770', '639217'] },
+  { name: 'پست بانک', prefixes: ['627760'] },
+  { name: 'بانک دی', prefixes: ['502938'] },
+  { name: 'بانک گردشگری', prefixes: ['505416'] },
+  { name: 'بانک ایران‌زمین', prefixes: ['505785'] },
+  { name: 'بانک کارآفرین', prefixes: ['627488', '502910'] },
+  { name: 'بانک سرمایه', prefixes: ['639607'] },
+  { name: 'بانک ملل', prefixes: ['606256'] },
+  { name: 'بانک توسعه تعاون', prefixes: ['502908'] },
+  { name: 'بانک توسعه صادرات', prefixes: ['627648', '207177'] },
+  { name: 'ویپاد (پاسارگاد)', prefixes: [] },
+  { name: 'بانکینو (خاورمیانه)', prefixes: ['585947'] },
+  { name: 'بانک قوامین', prefixes: ['639599'] },
+  { name: 'بانک انصار', prefixes: ['627381'] },
+  { name: 'بانک حکمت ایرانیان', prefixes: ['636949'] },
+  { name: 'بانک کوثر', prefixes: ['505801'] },
+  { name: 'مهر اقتصاد', prefixes: ['639370'] },
+];
+
+const CUSTOM_BANK_VALUE = '__custom__';
+
+function formatCardDigits(raw) {
+  const digits = toEnglishDigits(raw).replace(/\D/g, '').slice(0, 16);
+  return digits.replace(/(\d{4})(?=\d)/g, '$1-');
+}
+
+function detectBankFromCard(raw) {
+  const digits = toEnglishDigits(raw).replace(/\D/g, '');
+  if (digits.length < 6) return '';
+  const prefix = digits.slice(0, 6);
+  const found = IRAN_BANKS.find((b) => b.prefixes.includes(prefix));
+  return found ? found.name : '';
+}
+
 const CATEGORIES = ['غذا', 'کافه', 'رفت‌وآمد', 'خرید خونه', 'تفریح', 'سفر', 'عمومی'];
 const PIE_COLORS = ['#F97316', '#10B981', '#3B82F6', '#8B5CF6', '#EC4899', '#F59E0B', '#64748B'];
 const STORAGE_KEY = 'donggo_tangie_v3';
@@ -679,6 +735,13 @@ const DEMO_GOALS = [
   { id: 'g-2', emoji: '💻', title: 'ارتقای لپ‌تاپ', saved: 12000000, target: 35000000 },
 ];
 
+const DEMO_CONTACTS = [
+  { id: 'c-1', name: 'علی', cardNumber: '6104-3378-1112-8899', bankName: 'بانک ملت', phone: '09123456789', note: 'هم‌سفر شمال' },
+  { id: 'c-2', name: 'رضا', cardNumber: '5022-2910-3344-7766', bankName: 'بانک پاسارگاد', phone: '', note: 'دوست دانشگاه' },
+  { id: 'c-3', name: 'سارا', cardNumber: '6037-9975-2211-4455', bankName: 'بانک ملی', phone: '', note: 'گروه کافه' },
+  { id: 'c-4', name: 'امیر', cardNumber: '6104-3378-5566-1211', bankName: 'بانک ملت', phone: '', note: 'هم‌خانه' },
+];
+
 const DEMO_GROUPS = [
   {
     id: 'grp-1',
@@ -771,6 +834,7 @@ export default function App() {
   const [bills, setBills] = useState(() => loadInitial('bills', DEMO_BILLS));
   const [savingsGoals, setSavingsGoals] = useState(() => loadInitial('savingsGoals', DEMO_GOALS));
   const [groups, setGroups] = useState(() => loadInitial('groups', DEMO_GROUPS));
+  const [contacts, setContacts] = useState(() => loadInitial('contacts', DEMO_CONTACTS));
   const [activeGroupId, setActiveGroupId] = useState(() => loadInitial('activeGroupId', DEMO_GROUPS[0].id));
   const [appPin, setAppPin] = useState(() => loadInitial('appPin', ''));
   const [privacyMode, setPrivacyMode] = useState(() => loadInitial('privacyMode', false));
@@ -817,6 +881,18 @@ export default function App() {
   const [showAddMemberModal, setShowAddMemberModal] = useState(false);
   const [newMemberName, setNewMemberName] = useState('');
   const [newMemberCard, setNewMemberCard] = useState('');
+  const [newMemberBank, setNewMemberBank] = useState('');
+  const [newMemberCustomBank, setNewMemberCustomBank] = useState('');
+  const [saveMemberToContacts, setSaveMemberToContacts] = useState(true);
+  const [contactSearch, setContactSearch] = useState('');
+  const [showContactModal, setShowContactModal] = useState(false);
+  const [editingContactId, setEditingContactId] = useState(null);
+  const [contactName, setContactName] = useState('');
+  const [contactCard, setContactCard] = useState('');
+  const [contactBank, setContactBank] = useState('');
+  const [contactCustomBank, setContactCustomBank] = useState('');
+  const [contactPhone, setContactPhone] = useState('');
+  const [contactNote, setContactNote] = useState('');
   const [showAddGroupModal, setShowAddGroupModal] = useState(false);
   const [newGroupName, setNewGroupName] = useState('');
 
@@ -848,6 +924,7 @@ export default function App() {
           bills,
           savingsGoals,
           groups,
+          contacts,
           activeGroupId,
           appPin,
           privacyMode,
@@ -859,7 +936,7 @@ export default function App() {
     } catch {
       // Ignore quota errors
     }
-  }, [accounts, personalTx, shortcuts, budgets, bills, savingsGoals, groups, activeGroupId, appPin, privacyMode, themeId, workerUrl, sidebarCollapsed]);
+  }, [accounts, personalTx, shortcuts, budgets, bills, savingsGoals, groups, contacts, activeGroupId, appPin, privacyMode, themeId, workerUrl, sidebarCollapsed]);
 
   const showToast = (msg, type = 'success') => {
     setToast({ msg, type });
@@ -1170,12 +1247,127 @@ export default function App() {
     showToast(`گروه «${grp.name}» ساخته شد.`);
   };
 
+  const openNewContactModal = () => {
+    setEditingContactId(null);
+    setContactName('');
+    setContactCard('');
+    setContactBank('');
+    setContactCustomBank('');
+    setContactPhone('');
+    setContactNote('');
+    setShowContactModal(true);
+  };
+
+  const openEditContactModal = (c) => {
+    const knownBank = IRAN_BANKS.some((b) => b.name === c.bankName);
+    setEditingContactId(c.id);
+    setContactName(c.name || '');
+    setContactCard(c.cardNumber || '');
+    setContactBank(c.bankName ? (knownBank ? c.bankName : CUSTOM_BANK_VALUE) : '');
+    setContactCustomBank(c.bankName && !knownBank ? c.bankName : '');
+    setContactPhone(c.phone || '');
+    setContactNote(c.note || '');
+    setShowContactModal(true);
+  };
+
+  const handleSaveContact = () => {
+    const name = contactName.trim();
+    if (!name) {
+      showToast('لطفاً نام مخاطب را وارد کنید.', 'error');
+      return;
+    }
+    const cleanCard = formatCardDigits(contactCard);
+    const resolvedBank =
+      contactBank === CUSTOM_BANK_VALUE
+        ? contactCustomBank.trim()
+        : contactBank.trim() || detectBankFromCard(cleanCard);
+
+    if (editingContactId) {
+      setContacts((prev) =>
+        prev.map((c) =>
+          c.id === editingContactId
+            ? {
+                ...c,
+                name,
+                cardNumber: cleanCard,
+                bankName: resolvedBank,
+                phone: toEnglishDigits(contactPhone).trim(),
+                note: contactNote.trim(),
+              }
+            : c
+        )
+      );
+      showToast(`اطلاعات «${name}» به‌روزرسانی شد.`);
+    } else {
+      const newC = {
+        id: `c-${Date.now()}`,
+        name,
+        cardNumber: cleanCard,
+        bankName: resolvedBank,
+        phone: toEnglishDigits(contactPhone).trim(),
+        note: contactNote.trim(),
+      };
+      setContacts((prev) => [newC, ...prev]);
+      showToast(`«${name}» به دفترچه مخاطبین اضافه شد.`);
+    }
+    setShowContactModal(false);
+  };
+
+  const handleDeleteContact = (c) => {
+    setContacts((prev) => prev.filter((item) => item.id !== c.id));
+    showToast(`«${c.name}» از دفترچه مخاطبین حذف شد.`, 'info');
+  };
+
+  const handleAddContactToActiveGroup = (c) => {
+    if (!activeGroup) return;
+    if (activeGroup.members.some((m) => m.name === c.name)) {
+      showToast(`«${c.name}» از قبل در گروه «${activeGroup.name}» هست.`, 'info');
+      return;
+    }
+    const member = {
+      id: `u-${Date.now()}`,
+      name: c.name,
+      cardNumber: c.cardNumber || 'ثبت نشده',
+      bankName: c.bankName || '',
+    };
+    setGroups((prev) =>
+      prev.map((g) => (g.id === activeGroup.id ? { ...g, members: [...g.members, member] } : g))
+    );
+    showToast(`«${c.name}» به گروه «${activeGroup.name}» اضافه شد.`);
+  };
+
   const handleAddMember = () => {
     if (!newMemberName.trim() || !activeGroup) return;
-    const member = { id: `u-${Date.now()}`, name: newMemberName.trim(), cardNumber: newMemberCard.trim() || 'ثبت نشده' };
+    const cleanCard = formatCardDigits(newMemberCard);
+    const resolvedBank =
+      newMemberBank === CUSTOM_BANK_VALUE
+        ? newMemberCustomBank.trim()
+        : newMemberBank.trim() || detectBankFromCard(cleanCard);
+    const memberName = newMemberName.trim();
+    const member = {
+      id: `u-${Date.now()}`,
+      name: memberName,
+      cardNumber: cleanCard || 'ثبت نشده',
+      bankName: resolvedBank,
+    };
     setGroups((prev) => prev.map((g) => (g.id === activeGroup.id ? { ...g, members: [...g.members, member] } : g)));
+    if (saveMemberToContacts && !contacts.some((c) => c.name === memberName)) {
+      setContacts((prev) => [
+        {
+          id: `c-${Date.now()}`,
+          name: memberName,
+          cardNumber: cleanCard,
+          bankName: resolvedBank,
+          phone: '',
+          note: `افزوده‌شده از گروه ${activeGroup.name}`,
+        },
+        ...prev,
+      ]);
+    }
     setNewMemberName('');
     setNewMemberCard('');
+    setNewMemberBank('');
+    setNewMemberCustomBank('');
     setShowAddMemberModal(false);
     showToast(`${member.name} به گروه اضافه شد.`);
   };
@@ -1208,7 +1400,10 @@ export default function App() {
         const fromM = getGroupMember(activeGroup, tr.from);
         const toM = getGroupMember(activeGroup, tr.to);
         lines.push(`• ${fromM.name} ⬅️ ${toM.name}: ${formatToman(tr.amount)} تومان`);
-        if (toM.cardNumber && toM.cardNumber !== 'ثبت نشده') lines.push(`  شماره کارت ${toM.name}: ${toM.cardNumber}`);
+        if (toM.cardNumber && toM.cardNumber !== 'ثبت نشده') {
+          const bankLabel = toM.bankName ? ` (${toM.bankName})` : '';
+          lines.push(`  شماره کارت ${toM.name}${bankLabel}: ${toM.cardNumber}`);
+        }
       }
     }
     lines.push('────────────────────');
@@ -1362,7 +1557,7 @@ export default function App() {
   };
 
   const handleDownloadJsonBackup = () => {
-    const data = JSON.stringify({ accounts, personalTx, shortcuts, budgets, bills, savingsGoals, groups, activeGroupId, themeId, workerUrl }, null, 2);
+    const data = JSON.stringify({ accounts, personalTx, shortcuts, budgets, bills, savingsGoals, groups, contacts, activeGroupId, themeId, workerUrl }, null, 2);
     downloadFile(data, 'donggo-backup.json', 'application/json');
     showToast('فایل بکاپ کامل JSON دانلود شد.');
   };
@@ -1381,6 +1576,7 @@ export default function App() {
         if (parsed.bills) setBills(parsed.bills);
         if (parsed.savingsGoals) setSavingsGoals(parsed.savingsGoals);
         if (parsed.groups) setGroups(parsed.groups);
+        if (parsed.contacts) setContacts(parsed.contacts);
         if (parsed.activeGroupId) setActiveGroupId(parsed.activeGroupId);
         if (parsed.themeId && THEMES[parsed.themeId]) setThemeId(parsed.themeId);
         if (parsed.workerUrl !== undefined) setWorkerUrl(parsed.workerUrl);
@@ -1405,6 +1601,7 @@ export default function App() {
     setBills(DEMO_BILLS);
     setSavingsGoals(DEMO_GOALS);
     setGroups(DEMO_GROUPS);
+    setContacts(DEMO_CONTACTS);
     setActiveGroupId(DEMO_GROUPS[0].id);
     setAppPin('');
     setPrivacyMode(false);
@@ -1458,9 +1655,19 @@ export default function App() {
     { id: 'dashboard', label: 'داشبورد', icon: LayoutGrid },
     { id: 'groups', label: 'دونگ‌ها', icon: Users },
     { id: 'finance', label: 'مالی و قلک', icon: CreditCard },
+    { id: 'contacts', label: 'مخاطبین', icon: BookUser },
     { id: 'autobanks', label: 'نوتیف بانکی', icon: ScanLine },
     { id: 'settings', label: 'تنظیمات', icon: SlidersHorizontal },
   ];
+
+  const filteredContacts = useMemo(() => {
+    const q = toEnglishDigits(contactSearch).trim().toLowerCase();
+    if (!q) return contacts;
+    return contacts.filter((c) => {
+      const hay = `${c.name} ${c.bankName || ''} ${toEnglishDigits(c.cardNumber || '')} ${c.phone || ''} ${c.note || ''}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }, [contacts, contactSearch]);
 
   return (
     <div dir="rtl" className={`min-h-screen ${theme.pageBg} ${theme.textMain} transition-colors duration-300 pb-24 lg:pb-0`}>
@@ -1616,6 +1823,9 @@ export default function App() {
                 <MessagesSquare className="w-4 h-4 text-orange-500" />
                 <span className="hidden sm:inline text-xs font-bold">دستیار AI</span>
               </button>
+              <button onClick={() => setActiveTab('contacts')} title="مخاطبین" className={`lg:hidden p-2.5 rounded-xl ${activeTab === 'contacts' ? theme.primaryBtn : theme.secondaryBtn} transition`}>
+                <BookUser className="w-4 h-4" />
+              </button>
               <button onClick={() => setActiveTab('settings')} title="تنظیمات" className={`lg:hidden p-2.5 rounded-xl ${activeTab === 'settings' ? theme.primaryBtn : theme.secondaryBtn} transition`}>
                 <SlidersHorizontal className="w-4 h-4" />
               </button>
@@ -1759,7 +1969,13 @@ export default function App() {
                             </span>
                           </div>
                           <div className={`text-base font-black ${bal > 10 ? 'text-emerald-500' : bal < -10 ? 'text-rose-500' : theme.textMuted}`}>{privacyMode ? '••••••' : `${bal > 0 ? '+' : ''}${formatToman(bal)} ت`}</div>
-                          <div className={`text-[11px] ${theme.textMuted}`}>
+                          <div className={`text-[11px] ${theme.textMuted} space-y-0.5`}>
+                            {m.bankName && (
+                              <div className="flex items-center gap-1 text-[10px] font-bold text-orange-500">
+                                <Building2 className="w-3 h-3" />
+                                <span>{m.bankName}</span>
+                              </div>
+                            )}
                             {m.cardNumber && m.cardNumber !== 'ثبت نشده' ? (
                               <span dir="ltr" className="tabular-nums tracking-wide inline-block">{m.cardNumber}</span>
                             ) : (
@@ -1791,7 +2007,7 @@ export default function App() {
                               </div>
                               {toM.cardNumber && toM.cardNumber !== 'ثبت نشده' && (
                                 <div className={`text-[11px] ${theme.textMuted} flex items-center gap-1.5 flex-wrap`}>
-                                  <span>کارت {toM.name}:</span>
+                                  <span>کارت {toM.name}{toM.bankName ? ` (${toM.bankName})` : ''}:</span>
                                   <span dir="ltr" className="tabular-nums tracking-wide font-semibold">{toM.cardNumber}</span>
                                   <button
                                     type="button"
@@ -1977,6 +2193,145 @@ export default function App() {
                     ))}
                   </div>
                 </div>
+              </div>
+            )}
+
+            {activeTab === 'contacts' && (
+              <div className="space-y-5">
+                <div className={`${theme.card} p-5 flex flex-wrap items-center justify-between gap-3`}>
+                  <div>
+                    <h3 className={`text-base font-black ${theme.textMain} flex items-center gap-2`}>
+                      <BookUser className="w-5 h-5 text-orange-500" />
+                      <span>دفترچه مخاطبین و شماره کارت‌ها</span>
+                    </h3>
+                    <p className={`text-xs ${theme.textMuted} mt-0.5`}>
+                      شماره کارت و نام بانک دوستانتان را یک‌بار ذخیره کنید تا در تسویه حساب و ساخت گروه‌ها همیشه در دسترس باشد.
+                    </p>
+                  </div>
+                  <button onClick={openNewContactModal} className={`${theme.primaryBtn} text-xs font-black px-4 py-2.5 rounded-2xl flex items-center gap-1.5`}>
+                    <UserPlus className="w-4 h-4" />
+                    <span>مخاطب جدید</span>
+                  </button>
+                </div>
+
+                <div className={`${theme.card} p-4 flex flex-wrap items-center gap-3`}>
+                  <div className="relative flex-1 min-w-[200px]">
+                    <Search className={`w-4 h-4 ${theme.textMuted} absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none`} />
+                    <input
+                      value={contactSearch}
+                      onChange={(e) => setContactSearch(e.target.value)}
+                      placeholder="جستجو با نام، بانک، شماره کارت یا یادداشت..."
+                      className={`w-full ${theme.input} rounded-xl pr-10 pl-3 py-2.5 text-xs`}
+                    />
+                  </div>
+                  <span className={`text-xs font-bold px-3 py-2 rounded-xl ${theme.accentSoft}`}>
+                    {contacts.length.toLocaleString('fa-IR')} مخاطب ذخیره‌شده
+                  </span>
+                </div>
+
+                {filteredContacts.length === 0 ? (
+                  <div className={`${theme.card} p-10 text-center space-y-3`}>
+                    <div className="text-3xl">📇</div>
+                    <div className={`text-sm font-black ${theme.textMain}`}>مخاطبی پیدا نشد</div>
+                    <p className={`text-xs ${theme.textMuted}`}>می‌توانید همین حالا مخاطب جدید همراه با شماره کارت و بانک ثبت کنید.</p>
+                    <button onClick={openNewContactModal} className={`${theme.primaryBtn} text-xs font-bold px-4 py-2.5 rounded-xl`}>
+                      + افزودن اولین مخاطب
+                    </button>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {filteredContacts.map((c) => {
+                      const inActiveGroup = activeGroup?.members.some((m) => m.name === c.name);
+                      return (
+                        <div key={c.id} className={`${theme.card} p-4 flex flex-col justify-between gap-3`}>
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex items-center gap-3 min-w-0">
+                              <div className={`w-10 h-10 rounded-2xl ${theme.accentSoft} font-black text-sm flex items-center justify-center shrink-0`}>
+                                {c.name.slice(0, 1)}
+                              </div>
+                              <div className="min-w-0">
+                                <div className={`font-black text-sm ${theme.textMain} truncate`}>{c.name}</div>
+                                {c.bankName ? (
+                                  <div className="text-[11px] font-bold text-orange-500 flex items-center gap-1 mt-0.5">
+                                    <Building2 className="w-3 h-3 shrink-0" />
+                                    <span className="truncate">{c.bankName}</span>
+                                  </div>
+                                ) : (
+                                  <div className={`text-[10px] ${theme.textMuted} mt-0.5`}>بانک ثبت نشده</div>
+                                )}
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-1 shrink-0">
+                              <button onClick={() => openEditContactModal(c)} title="ویرایش" className={`p-1.5 rounded-lg ${theme.textMuted} hover:text-orange-500 transition`}>
+                                <Pencil className="w-3.5 h-3.5" />
+                              </button>
+                              <button onClick={() => handleDeleteContact(c)} title="حذف" className={`p-1.5 rounded-lg ${theme.textMuted} hover:text-rose-500 transition`}>
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+
+                          <div className={`p-3 rounded-2xl ${theme.subCard} flex items-center justify-between gap-2`}>
+                            {c.cardNumber ? (
+                              <>
+                                <span dir="ltr" className={`text-xs font-extrabold tabular-nums tracking-wide ${theme.textMain}`}>
+                                  {c.cardNumber}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => copyToClipboard(toEnglishDigits(c.cardNumber).replace(/\D/g, ''), `شماره کارت ${c.name} کپی شد!`)}
+                                  className={`p-1.5 rounded-lg ${theme.secondaryBtn} transition shrink-0`}
+                                  title="کپی شماره کارت"
+                                >
+                                  <Copy className="w-3.5 h-3.5" />
+                                </button>
+                              </>
+                            ) : (
+                              <span className={`text-[11px] ${theme.textMuted}`}>شماره کارت ثبت نشده</span>
+                            )}
+                          </div>
+
+                          {(c.phone || c.note) && (
+                            <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] ${theme.textMuted}`}>
+                              {c.phone && (
+                                <span className="flex items-center gap-1">
+                                  <Phone className="w-3 h-3" />
+                                  <span dir="ltr" className="tabular-nums">{c.phone}</span>
+                                </span>
+                              )}
+                              {c.note && <span className="truncate">• {c.note}</span>}
+                            </div>
+                          )}
+
+                          {activeGroup && (
+                            <button
+                              type="button"
+                              disabled={inActiveGroup}
+                              onClick={() => handleAddContactToActiveGroup(c)}
+                              className={`w-full py-2 rounded-xl text-[11px] font-bold transition flex items-center justify-center gap-1.5 ${
+                                inActiveGroup
+                                  ? 'bg-emerald-500/10 text-emerald-600 cursor-default'
+                                  : theme.secondaryBtn
+                              }`}
+                            >
+                              {inActiveGroup ? (
+                                <>
+                                  <Check className="w-3.5 h-3.5" />
+                                  <span>عضو گروه «{activeGroup.name}»</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Plus className="w-3.5 h-3.5" />
+                                  <span>افزودن به گروه «{activeGroup.name}»</span>
+                                </>
+                              )}
+                            </button>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             )}
 
@@ -2271,13 +2626,176 @@ export default function App() {
 
       {showAddMemberModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className={`w-full max-w-sm ${theme.card} p-5 space-y-3`}>
-            <h3 className="font-black text-sm">افزودن عضو جدید به گروه</h3>
-            <input value={newMemberName} onChange={(e) => setNewMemberName(e.target.value)} placeholder="نام عضو (مثلاً مهدی)" className={`w-full ${theme.input} rounded-xl px-3 py-2.5 text-xs`} />
-            <input value={newMemberCard} onChange={(e) => setNewMemberCard(e.target.value)} placeholder="شماره کارت ۱۶ رقمی (اختیاری)" dir="ltr" className={`w-full ${theme.input} rounded-xl px-3 py-2.5 text-xs font-mono`} />
+          <div className={`w-full max-w-md ${theme.card} p-5 space-y-4 max-h-[90vh] overflow-y-auto`}>
+            <div className="flex items-center justify-between">
+              <h3 className="font-black text-sm">افزودن عضو جدید به گروه</h3>
+              <button onClick={() => setShowAddMemberModal(false)} className={theme.textMuted}><X className="w-5 h-5" /></button>
+            </div>
+
+            {contacts.length > 0 && (
+              <div className="space-y-2">
+                <div className={`text-[11px] font-bold ${theme.textMuted}`}>انتخاب سریع از دفترچه مخاطبین:</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {contacts.map((c) => {
+                    const already = activeGroup?.members.some((m) => m.name === c.name);
+                    return (
+                      <button
+                        key={c.id}
+                        type="button"
+                        disabled={already}
+                        onClick={() => handleAddContactToActiveGroup(c)}
+                        className={`text-[11px] font-bold px-3 py-1.5 rounded-xl flex items-center gap-1 transition ${
+                          already ? 'bg-emerald-500/15 text-emerald-600 opacity-70 cursor-default' : `${theme.subCard} hover:border-orange-400`
+                        }`}
+                      >
+                        {already ? <Check className="w-3 h-3" /> : <Plus className="w-3 h-3 text-orange-500" />}
+                        <span>{c.name}</span>
+                        {c.bankName && <span className={`text-[10px] ${theme.textMuted}`}>({c.bankName})</span>}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            <div className={`border-t ${theme.border} pt-3 space-y-2.5`}>
+              <div className={`text-[11px] font-bold ${theme.textMuted}`}>یا ثبت عضو جدید:</div>
+              <input value={newMemberName} onChange={(e) => setNewMemberName(e.target.value)} placeholder="نام عضو (مثلاً مهدی)" className={`w-full ${theme.input} rounded-xl px-3 py-2.5 text-xs`} />
+              <input
+                value={newMemberCard}
+                onChange={(e) => {
+                  const formatted = formatCardDigits(e.target.value);
+                  setNewMemberCard(formatted);
+                  const detected = detectBankFromCard(formatted);
+                  if (detected && !newMemberBank) setNewMemberBank(detected);
+                }}
+                placeholder="شماره کارت ۱۶ رقمی (اختیاری)"
+                dir="ltr"
+                className={`w-full ${theme.input} rounded-xl px-3 py-2.5 text-xs tabular-nums text-left`}
+              />
+              <select
+                value={newMemberBank}
+                onChange={(e) => setNewMemberBank(e.target.value)}
+                className={`w-full ${theme.input} rounded-xl px-3 py-2.5 text-xs font-bold`}
+              >
+                <option value="">انتخاب بانک (اختیاری)</option>
+                {IRAN_BANKS.map((b) => (
+                  <option key={b.name} value={b.name}>{b.name}</option>
+                ))}
+                <option value={CUSTOM_BANK_VALUE}>➕ سایر / ثبت دستی نام بانک</option>
+              </select>
+              {newMemberBank === CUSTOM_BANK_VALUE && (
+                <input
+                  value={newMemberCustomBank}
+                  onChange={(e) => setNewMemberCustomBank(e.target.value)}
+                  placeholder="نام بانک را دستی وارد کنید..."
+                  className={`w-full ${theme.input} rounded-xl px-3 py-2.5 text-xs`}
+                />
+              )}
+              <label className="flex items-center gap-2 text-[11px] font-bold cursor-pointer">
+                <input type="checkbox" checked={saveMemberToContacts} onChange={(e) => setSaveMemberToContacts(e.target.checked)} />
+                <span>ذخیره همزمان در دفترچه مخاطبین</span>
+              </label>
+            </div>
+
+            <div className="flex gap-2 pt-1">
+              <button onClick={() => setShowAddMemberModal(false)} className={`flex-1 ${theme.secondaryBtn} py-2.5 rounded-xl text-xs font-bold`}>بستن</button>
+              <button onClick={handleAddMember} className={`flex-1 ${theme.primaryBtn} py-2.5 rounded-xl text-xs font-black`}>افزودن عضو</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showContactModal && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className={`w-full max-w-md ${theme.card} p-5 space-y-3`}>
+            <div className="flex items-center justify-between">
+              <h3 className="font-black text-sm">{editingContactId ? 'ویرایش مخاطب' : 'افزودن مخاطب جدید'}</h3>
+              <button onClick={() => setShowContactModal(false)} className={theme.textMuted}><X className="w-5 h-5" /></button>
+            </div>
+
+            <div className="space-y-2.5">
+              <div>
+                <label className={`text-[11px] font-bold ${theme.textMuted} block mb-1`}>نام مخاطب *</label>
+                <input value={contactName} onChange={(e) => setContactName(e.target.value)} placeholder="مثلاً محمد رضایی" className={`w-full ${theme.input} rounded-xl px-3 py-2.5 text-xs`} />
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className={`text-[11px] font-bold ${theme.textMuted}`}>شماره کارت ۱۶ رقمی</label>
+                  {detectBankFromCard(contactCard) && (
+                    <span className="text-[10px] font-bold text-emerald-600">تشخیص خودکار: {detectBankFromCard(contactCard)}</span>
+                  )}
+                </div>
+                <input
+                  value={contactCard}
+                  onChange={(e) => {
+                    const formatted = formatCardDigits(e.target.value);
+                    setContactCard(formatted);
+                    const detected = detectBankFromCard(formatted);
+                    if (detected && contactBank !== CUSTOM_BANK_VALUE) setContactBank(detected);
+                  }}
+                  placeholder="6104-3378-0000-0000"
+                  dir="ltr"
+                  className={`w-full ${theme.input} rounded-xl px-3 py-2.5 text-xs tabular-nums text-left`}
+                />
+              </div>
+
+              <div>
+                <label className={`text-[11px] font-bold ${theme.textMuted} block mb-1`}>بانک</label>
+                <select
+                  value={contactBank}
+                  onChange={(e) => setContactBank(e.target.value)}
+                  className={`w-full ${theme.input} rounded-xl px-3 py-2.5 text-xs font-bold`}
+                >
+                  <option value="">انتخاب بانک از لیست...</option>
+                  {IRAN_BANKS.map((b) => (
+                    <option key={b.name} value={b.name}>{b.name}</option>
+                  ))}
+                  <option value={CUSTOM_BANK_VALUE}>➕ سایر / ثبت دستی نام بانک</option>
+                </select>
+              </div>
+
+              {contactBank === CUSTOM_BANK_VALUE && (
+                <div>
+                  <label className={`text-[11px] font-bold ${theme.textMuted} block mb-1`}>نام بانک (دستی)</label>
+                  <input
+                    value={contactCustomBank}
+                    onChange={(e) => setContactCustomBank(e.target.value)}
+                    placeholder="مثلاً بانک قرض‌الحسنه محلی"
+                    className={`w-full ${theme.input} rounded-xl px-3 py-2.5 text-xs`}
+                  />
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label className={`text-[11px] font-bold ${theme.textMuted} block mb-1`}>شماره موبایل (اختیاری)</label>
+                  <input
+                    value={contactPhone}
+                    onChange={(e) => setContactPhone(e.target.value)}
+                    placeholder="09123456789"
+                    dir="ltr"
+                    className={`w-full ${theme.input} rounded-xl px-3 py-2.5 text-xs tabular-nums text-left`}
+                  />
+                </div>
+                <div>
+                  <label className={`text-[11px] font-bold ${theme.textMuted} block mb-1`}>یادداشت (اختیاری)</label>
+                  <input
+                    value={contactNote}
+                    onChange={(e) => setContactNote(e.target.value)}
+                    placeholder="مثلاً دوست دانشگاه"
+                    className={`w-full ${theme.input} rounded-xl px-3 py-2.5 text-xs`}
+                  />
+                </div>
+              </div>
+            </div>
+
             <div className="flex gap-2 pt-2">
-              <button onClick={() => setShowAddMemberModal(false)} className={`flex-1 ${theme.secondaryBtn} py-2.5 rounded-xl text-xs font-bold`}>انصراف</button>
-              <button onClick={handleAddMember} className={`flex-1 ${theme.primaryBtn} py-2.5 rounded-xl text-xs font-black`}>افزودن</button>
+              <button onClick={() => setShowContactModal(false)} className={`flex-1 ${theme.secondaryBtn} py-2.5 rounded-xl text-xs font-bold`}>انصراف</button>
+              <button onClick={handleSaveContact} className={`flex-1 ${theme.primaryBtn} py-2.5 rounded-xl text-xs font-black`}>
+                {editingContactId ? 'ذخیره تغییرات' : 'ذخیره مخاطب'}
+              </button>
             </div>
           </div>
         </div>
