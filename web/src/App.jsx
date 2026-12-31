@@ -1759,7 +1759,13 @@ export default function App() {
                             </span>
                           </div>
                           <div className={`text-base font-black ${bal > 10 ? 'text-emerald-500' : bal < -10 ? 'text-rose-500' : theme.textMuted}`}>{privacyMode ? '••••••' : `${bal > 0 ? '+' : ''}${formatToman(bal)} ت`}</div>
-                          <div className={`text-[10px] ${theme.textMuted} font-mono`} dir="ltr">{m.cardNumber || 'شماره کارت ثبت نشده'}</div>
+                          <div className={`text-[11px] ${theme.textMuted}`}>
+                            {m.cardNumber && m.cardNumber !== 'ثبت نشده' ? (
+                              <span dir="ltr" className="tabular-nums tracking-wide inline-block">{m.cardNumber}</span>
+                            ) : (
+                              'شماره کارت ثبت نشده'
+                            )}
+                          </div>
                         </div>
                       );
                     })}
@@ -1783,7 +1789,20 @@ export default function App() {
                                 <span className={`mx-2 text-xs ${theme.textMuted}`}>باید بدهد به</span>
                                 <span className="text-emerald-500">{toM.name}</span>
                               </div>
-                              {toM.cardNumber && toM.cardNumber !== 'ثبت نشده' && <div className={`text-[11px] ${theme.textMuted} font-mono`} dir="ltr">کارت {toM.name}: {toM.cardNumber}</div>}
+                              {toM.cardNumber && toM.cardNumber !== 'ثبت نشده' && (
+                                <div className={`text-[11px] ${theme.textMuted} flex items-center gap-1.5 flex-wrap`}>
+                                  <span>کارت {toM.name}:</span>
+                                  <span dir="ltr" className="tabular-nums tracking-wide font-semibold">{toM.cardNumber}</span>
+                                  <button
+                                    type="button"
+                                    onClick={() => copyToClipboard(toEnglishDigits(toM.cardNumber).replace(/\D/g, ''), `شماره کارت ${toM.name} کپی شد!`)}
+                                    title={`کپی شماره کارت ${toM.name}`}
+                                    className="p-0.5 rounded hover:text-orange-500 transition"
+                                  >
+                                    <Copy className="w-3 h-3" />
+                                  </button>
+                                </div>
+                              )}
                             </div>
                             <div className="flex items-center gap-3">
                               <span className={`font-black text-base ${theme.textMain}`}>{showMoney(tr.amount)} ت</span>
@@ -1832,7 +1851,13 @@ export default function App() {
                     <div key={acc.id} className={`p-5 rounded-3xl bg-gradient-to-br ${acc.color} text-white shadow-md flex flex-col justify-between h-36`}>
                       <div className="flex items-center justify-between"><span className="font-black text-sm">{acc.name}</span><CreditCard className="w-5 h-5 opacity-80" /></div>
                       <div className="text-xl font-black">{showMoney(acc.balance)} تومان</div>
-                      <div className="text-[11px] opacity-80 font-mono" dir="ltr">{acc.number}</div>
+                      <div className="text-[11px] opacity-85">
+                        {/[0-9۰-۹]/.test(acc.number) ? (
+                          <span dir="ltr" className="tabular-nums tracking-wider inline-block">{acc.number}</span>
+                        ) : (
+                          acc.number
+                        )}
+                      </div>
                     </div>
                   ))}
                 </div>
