@@ -2,7 +2,8 @@
   "name": "donggo-desktop",
   "version": "1.0.0",
   "description": "دونگ‌گو | اپلیکیشن مدیریت دونگ گروهی و مالی شخصی هوشمند",
-  "author": "TANGIE",
+  "homepage": "https://dong-go.pages.dev/",
+  "author": "TANGIE <sajjad.ka1380@gmail.com>",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
