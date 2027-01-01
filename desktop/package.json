@@ -1,0 +1,51 @@
+{
+  "name": "donggo-desktop",
+  "version": "1.0.0",
+  "description": "دونگ‌گو | اپلیکیشن مدیریت دونگ گروهی و مالی شخصی هوشمند",
+  "author": "TANGIE",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis",
+    "dist:linux": "electron-builder --linux AppImage deb"
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "ai.tangie.donggo",
+    "productName": "DONG-GO",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "package.json",
+      {
+        "from": "../web/dist",
+        "to": "app"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "../web/public/icon-512.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "DONG-GO-Setup-${version}.exe"
+    },
+    "linux": {
+      "target": ["AppImage", "deb"],
+      "category": "Finance",
+      "icon": "../web/public/icon-512.png",
+      "artifactName": "DONG-GO-${version}.${ext}"
+    }
+  }
+}

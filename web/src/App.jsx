@@ -726,7 +726,7 @@ const CHALLENGE_TEMPLATES = [
 const CATEGORIES = ['غذا', 'کافه', 'رفت‌وآمد', 'خرید خونه', 'تفریح', 'سفر', 'عمومی'];
 const PIE_COLORS = ['#F97316', '#10B981', '#3B82F6', '#8B5CF6', '#EC4899', '#F59E0B', '#64748B'];
 const DEFAULT_WORKER_URL = (import.meta.env.VITE_WORKER_API_URL || '').trim();
-const STORAGE_KEY = 'donggo_tangie_v3';
+const STORAGE_KEY = 'donggo_tangie_v4';
 
 function loadInitial(key, fallback) {
   try {
@@ -940,120 +940,16 @@ function parseBankSms(rawSms) {
 }
 
 const DEMO_ACCOUNTS = [
-  { id: 'acc-1', name: 'بلوبانک', number: '۶۲۱۹-۸۶۱۹-۴۴۱۰-۱۲۳۴', balance: 18500000, color: 'from-blue-600 to-indigo-700' },
-  { id: 'acc-2', name: 'بانک ملت', number: '۶۱۰۴-۳۳۷۸-۹۹۱۲-۵۶۷۸', balance: 9400000, color: 'from-rose-600 to-red-700' },
-  { id: 'acc-3', name: 'کیف پول نقد', number: 'نقدی روزمره', balance: 1650000, color: 'from-emerald-600 to-teal-700' },
+  { id: 'acc-default', name: 'کیف پول نقد', number: 'نقدی روزمره', balance: 0, color: 'from-emerald-600 to-teal-700' },
 ];
 
-const DEMO_PERSONAL_TX = [
-  { id: 'tx-1', type: 'income', amount: 32000000, category: 'عمومی', description: 'واریز حقوق ماهانه', accountId: 'acc-1', date: '۱۴۰۵/۱۰/۰۱' },
-  { id: 'tx-2', type: 'expense', amount: 680000, category: 'غذا', description: 'خرید سوپرمارکت و میوه', accountId: 'acc-1', date: '۱۴۰۵/۱۰/۰۴' },
-  { id: 'tx-3', type: 'expense', amount: 340000, category: 'کافه', description: 'قهوه و کیک با دوستان', accountId: 'acc-2', date: '۱۴۰۵/۱۰/۰۶' },
-  { id: 'tx-4', type: 'expense', amount: 220000, category: 'رفت‌وآمد', description: 'اسنپ مسیر شرکت', accountId: 'acc-1', date: '۱۴۰۵/۱۰/۰۸' },
-  { id: 'tx-5', type: 'expense', amount: 1450000, category: 'خرید خونه', description: 'خرید اقلام منزل', accountId: 'acc-2', date: '۱۴۰۵/۱۰/۰۹' },
-];
-
-const DEMO_SHORTCUTS = [
-  { id: 'sc-1', emoji: '🚕', label: 'اسنپ روزانه', amount: 85000, category: 'رفت‌وآمد' },
-  { id: 'sc-2', emoji: '☕', label: 'قهوه صبح', amount: 110000, category: 'کافه' },
-  { id: 'sc-3', emoji: '🥖', label: 'نانوایی', amount: 45000, category: 'خرید خونه' },
-  { id: 'sc-4', emoji: '🍔', label: 'ناهار شرکت', amount: 240000, category: 'غذا' },
-];
-
-const DEMO_BUDGETS = [
-  { category: 'غذا', limit: 4500000 },
-  { category: 'کافه', limit: 800000 },
-  { category: 'رفت‌وآمد', limit: 1500000 },
-  { category: 'خرید خونه', limit: 3000000 },
-  { category: 'تفریح', limit: 2000000 },
-];
-
-const DEMO_BILLS = [
-  { id: 'b-1', title: 'اجاره خانه', amount: 9000000, dueDay: '۱۵ دی', paid: false },
-  { id: 'b-2', title: 'قسط وام بلوبانک', amount: 2400000, dueDay: '۲۰ دی', paid: false },
-  { id: 'b-3', title: 'اینترنت فیبر نوری', amount: 390000, dueDay: '۵ دی', paid: true },
-];
-
-const DEMO_GOALS = [
-  { id: 'g-1', emoji: '🏝️', title: 'سفر کیش بهار', saved: 6500000, target: 15000000 },
-  { id: 'g-2', emoji: '💻', title: 'ارتقای لپ‌تاپ', saved: 12000000, target: 35000000 },
-];
-
-const DEMO_CONTACTS = [
-  { id: 'c-1', name: 'علی', cardNumber: '6104-3378-1112-8899', bankName: 'بانک ملت', phone: '09123456789', note: 'هم‌سفر شمال' },
-  { id: 'c-2', name: 'رضا', cardNumber: '5022-2910-3344-7766', bankName: 'بانک پاسارگاد', phone: '', note: 'دوست دانشگاه' },
-  { id: 'c-3', name: 'سارا', cardNumber: '6037-9975-2211-4455', bankName: 'بانک ملی', phone: '', note: 'گروه کافه' },
-  { id: 'c-4', name: 'امیر', cardNumber: '6104-3378-5566-1211', bankName: 'بانک ملت', phone: '', note: 'هم‌خانه' },
-];
-
-const DEMO_GROUPS = [
-  {
-    id: 'grp-1',
-    name: 'سفر شمال',
-    emoji: '🌲',
-    members: [
-      { id: 'u-me', name: 'خودم', cardNumber: '۶۲۱۹-۸۶۱۹-۴۴۱۰-۱۲۳۴' },
-      { id: 'u-ali', name: 'علی', cardNumber: '۶۱۰۴-۳۳۷۸-۱۱۱۲-۸۸۹۹' },
-      { id: 'u-reza', name: 'رضا', cardNumber: '۵۰۲۲-۲۹۱۰-۳۳۴۴-۷۷۶۶' },
-      { id: 'u-sara', name: 'سارا', cardNumber: '۶۰۳۷-۹۹۷۵-۲۲۱۱-۴۴۵۵' },
-    ],
-    expenses: [
-      {
-        id: 'e-1',
-        payerId: 'u-me',
-        totalAmount: 1800000,
-        category: 'سفر',
-        description: 'اجاره شب اول ویلا رامسر',
-        date: '۱۴۰۵/۱۰/۰۷',
-        splits: [
-          { userId: 'u-me', shareAmount: 450000 },
-          { userId: 'u-ali', shareAmount: 450000 },
-          { userId: 'u-reza', shareAmount: 450000 },
-          { userId: 'u-sara', shareAmount: 450000 },
-        ],
-      },
-      {
-        id: 'e-2',
-        payerId: 'u-ali',
-        totalAmount: 640000,
-        category: 'غذا',
-        description: 'شام کبابی کنار دریا',
-        date: '۱۴۰۵/۱۰/۰۸',
-        splits: [
-          { userId: 'u-me', shareAmount: 160000 },
-          { userId: 'u-ali', shareAmount: 160000 },
-          { userId: 'u-reza', shareAmount: 160000 },
-          { userId: 'u-sara', shareAmount: 160000 },
-        ],
-      },
-    ],
-    settlements: [],
-  },
-  {
-    id: 'grp-2',
-    name: 'خرج خونه',
-    emoji: '🏠',
-    members: [
-      { id: 'u-me', name: 'خودم', cardNumber: '۶۲۱۹-۸۶۱۹-۴۴۱۰-۱۲۳۴' },
-      { id: 'u-amir', name: 'امیر', cardNumber: '۶۱۰۴-۳۳۷۸-۵۵۶۶-۱۲۱۱' },
-    ],
-    expenses: [
-      {
-        id: 'e-3',
-        payerId: 'u-amir',
-        totalAmount: 520000,
-        category: 'خرید خونه',
-        description: 'خرید سوپرمارکت هفته',
-        date: '۱۴۰۵/۱۰/۰۹',
-        splits: [
-          { userId: 'u-me', shareAmount: 260000 },
-          { userId: 'u-amir', shareAmount: 260000 },
-        ],
-      },
-    ],
-    settlements: [],
-  },
-];
+const DEMO_PERSONAL_TX = [];
+const DEMO_SHORTCUTS = [];
+const DEMO_BUDGETS = [];
+const DEMO_BILLS = [];
+const DEMO_GOALS = [];
+const DEMO_CONTACTS = [];
+const DEMO_GROUPS = [];
 
 const SAMPLE_OCR_RECEIPT = [
   { id: 'ocr-1', name: 'پیتزا پپرونی ایتالیایی', price: 380000 },
@@ -1079,7 +975,7 @@ export default function App() {
   const [savingsGoals, setSavingsGoals] = useState(() => loadInitial('savingsGoals', DEMO_GOALS));
   const [groups, setGroups] = useState(() => loadInitial('groups', DEMO_GROUPS));
   const [contacts, setContacts] = useState(() => loadInitial('contacts', DEMO_CONTACTS));
-  const [activeGroupId, setActiveGroupId] = useState(() => loadInitial('activeGroupId', DEMO_GROUPS[0].id));
+  const [activeGroupId, setActiveGroupId] = useState(() => loadInitial('activeGroupId', ''));
   const [appPin, setAppPin] = useState(() => loadInitial('appPin', ''));
   const [appPattern, setAppPattern] = useState(() => loadInitial('appPattern', ''));
   const [lockType, setLockType] = useState(() => {
@@ -1227,16 +1123,18 @@ export default function App() {
   }, [personalTx]);
 
   const pieData = useMemo(() => Object.entries(categoryExpenseMap).map(([name, value]) => ({ name, value })), [categoryExpenseMap]);
-  const cashflowChartData = useMemo(
-    () => [
-      { day: '۱ دی', income: 32000, expense: 1200 },
-      { day: '۴ دی', income: 0, expense: 1850 },
-      { day: '۶ دی', income: 2500, expense: 1100 },
-      { day: '۸ دی', income: 0, expense: 2400 },
-      { day: '۱۰ دی', income: Math.round(monthlyIncome / 1000), expense: Math.round(monthlyExpense / 1000) },
-    ],
-    [monthlyIncome, monthlyExpense]
-  );
+  const cashflowChartData = useMemo(() => {
+    if (personalTx.length === 0) {
+      return [{ day: getTodayLabel(), income: 0, expense: 0 }];
+    }
+    const byDate = {};
+    for (const tx of personalTx) {
+      if (!byDate[tx.date]) byDate[tx.date] = { day: tx.date, income: 0, expense: 0 };
+      if (tx.type === 'income') byDate[tx.date].income += Math.round(tx.amount / 1000);
+      else byDate[tx.date].expense += Math.round(tx.amount / 1000);
+    }
+    return Object.values(byDate).reverse().slice(-7);
+  }, [personalTx]);
 
   const groupBalances = useMemo(() => (activeGroup ? calculateNetBalances(activeGroup.expenses, activeGroup.settlements) : {}), [activeGroup]);
   const groupTransfers = useMemo(() => simplifyDebts(groupBalances), [groupBalances]);
@@ -1913,13 +1811,13 @@ export default function App() {
     setSavingsGoals(DEMO_GOALS);
     setGroups(DEMO_GROUPS);
     setContacts(DEMO_CONTACTS);
-    setActiveGroupId(DEMO_GROUPS[0].id);
+    setActiveGroupId('');
     setAppPin('');
     setAppPattern('');
     setLockType('none');
     setPrivacyMode(false);
     setThemeId('modern');
-    showToast('تمام داده‌ها به حالت دمو بازنشانی شد.', 'info');
+    showToast('تمام داده‌ها پاک و به حالت اولیه بازنشانی شد.', 'info');
   };
 
   if (isLocked && hasActiveLock) {
@@ -2284,6 +2182,23 @@ export default function App() {
                     </div>
                   </div>
                 </div>
+              </div>
+            )}
+
+            {activeTab === 'groups' && !activeGroup && (
+              <div className={`${theme.card} p-10 text-center space-y-4`}>
+                <div className="text-4xl">🤝</div>
+                <h3 className={`text-base font-black ${theme.textMain}`}>هنوز گروه دونگی ساخته نشده</h3>
+                <p className={`text-xs ${theme.textMuted} max-w-sm mx-auto leading-relaxed`}>
+                  اولین گروه خودتان را با قالب آماده (سفر، هم‌خانه، دانشگاه، شرکت یا تولد) بسازید تا هزینه‌ها را با صدا یا متن ثبت و به‌سادگی تسویه کنید.
+                </p>
+                <button
+                  onClick={() => setShowAddGroupModal(true)}
+                  className={`${theme.primaryBtn} text-xs font-black px-5 py-3 rounded-2xl inline-flex items-center gap-2`}
+                >
+                  <FolderPlus className="w-4 h-4" />
+                  <span>ساخت اولین گروه دونگ</span>
+                </button>
               </div>
             )}
 
@@ -2891,7 +2806,7 @@ export default function App() {
                     <button onClick={handleExportGroupsCsv} className={`${theme.secondaryBtn} text-xs font-bold px-4 py-2.5 rounded-xl flex items-center gap-1.5`}><Download className="w-4 h-4 text-emerald-500" /><span>اکسل دونگ گروه‌ها</span></button>
                     <button onClick={handleDownloadJsonBackup} className={`${theme.secondaryBtn} text-xs font-bold px-4 py-2.5 rounded-xl flex items-center gap-1.5`}><Download className="w-4 h-4 text-orange-500" /><span>دانلود بکاپ JSON</span></button>
                     <label className={`${theme.secondaryBtn} text-xs font-bold px-4 py-2.5 rounded-xl flex items-center gap-1.5 cursor-pointer`}><Upload className="w-4 h-4 text-blue-500" /><span>بازیابی بکاپ</span><input type="file" accept=".json" onChange={handleRestoreJsonBackup} className="hidden" /></label>
-                    <button onClick={handleResetDemo} className="bg-rose-500/15 text-rose-500 text-xs font-bold px-4 py-2.5 rounded-xl flex items-center gap-1.5"><RotateCcw className="w-4 h-4" /><span>بازنشانی دمو</span></button>
+                    <button onClick={handleResetDemo} className="bg-rose-500/15 text-rose-500 text-xs font-bold px-4 py-2.5 rounded-xl flex items-center gap-1.5"><RotateCcw className="w-4 h-4" /><span>پاک کردن همه داده‌ها</span></button>
                   </div>
                 </div>
 

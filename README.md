@@ -12,6 +12,14 @@
 
 ---
 
+## تصاویر محیط واقعی برنامه
+
+| نمای وب‌سایت و دونگ‌سنج | نمای دسکتاپ اپلیکیشن | نمای موبایل (PWA / اندروید) |
+| :---: | :---: | :---: |
+| ![لندینگ‌پیج دونگ‌گو](./web/public/screenshots/landing-site.png) | ![داشبورد دسکتاپ دونگ‌گو](./web/public/screenshots/desktop-dashboard.png) | <img src="./web/public/screenshots/mobile-app.png" alt="نمای موبایل دونگ‌گو" width="220" /> |
+
+---
+
 ## امکانات کلیدی
 
 - **وب‌سایت معرفی با سئو کامل (`/`):** لندینگ‌پیج سریع با متاتگ‌های Open Graph، Twitter Card، `canonical`، `robots.txt`، `sitemap.xml`، داده‌های ساختاریافته JSON-LD (`WebApplication` و `FAQPage`) و **دونگ‌سنج آنلاین رایگان** بدون نیاز به ثبت‌نام.
@@ -82,8 +90,17 @@ npx wrangler deploy
 
 ---
 
-## ساخت نسخه اندروید (APK)
+## ساخت خودکار نسخه‌های اندروید، ویندوز و لینوکس (GitHub Actions)
 
+این مخزن دارای دو ورک‌فلو خودکار است که بدون نیاز به نصب Android Studio یا Electron روی سیستم شما، فایل‌های نصبی را در تب **Actions** گیتهاب تولید می‌کنند:
+
+- **اندروید (APK):** فایل `.github/workflows/build-apk.yml` → خروجی `dong-go-android-apk` (`app-debug.apk`)
+- **ویندوز (`.exe`):** فایل `.github/workflows/build-desktop.yml` → خروجی `dong-go-windows-exe` (`DONG-GO-Setup-1.0.0.exe`)
+- **لینوکس (`.AppImage` / `.deb`):** فایل `.github/workflows/build-desktop.yml` → خروجی `dong-go-linux`
+
+برای دریافت فایل‌های نصبی کافی است به تب **Actions** در همین ریپازیتوری بروید، آخرین اجرای موفق را باز کنید و از بخش **Artifacts** فایل مورد نظر را دانلود کنید.
+
+### ساخت دستی اندروید (Capacitor)
 ```bash
 cd web
 npm install @capacitor/core @capacitor/cli @capacitor/android
@@ -91,6 +108,14 @@ npm run build
 npx cap add android
 npx cap sync android
 npx cap open android
+```
+
+### ساخت دستی دسکتاپ (Electron)
+```bash
+cd web && npm run build
+cd ../desktop && npm install
+npm run dist:win    # ساخت فایل exe ویندوز
+npm run dist:linux  # ساخت AppImage و deb لینوکس
 ```
 
 ---

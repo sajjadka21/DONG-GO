@@ -1,0 +1,57 @@
+name: Build Desktop (Windows & Linux)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'web/**'
+      - 'desktop/**'
+      - '.github/workflows/build-desktop.yml'
+
+jobs:
+  build-desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            script: dist:win
+            artifact_name: dong-go-windows-exe
+            artifact_path: desktop/dist/*.exe
+          - os: ubuntu-latest
+            script: dist:linux
+            artifact_name: dong-go-linux
+            artifact_path: |
+              desktop/dist/*.AppImage
+              desktop/dist/*.deb
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install & build web app
+        working-directory: web
+        env:
+          VITE_WORKER_API_URL: ${{ secrets.VITE_WORKER_API_URL || 'https://donggo-api.tangi.workers.dev/api/parse-expense' }}
+        run: |
+          npm ci
+          npm run build
+
+      - name: Install desktop dependencies & package
+        working-directory: desktop
+        run: |
+          npm install
+          npm run ${{ matrix.script }}
+
+      - name: Upload desktop installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          path: ${{ matrix.artifact_path }}
+          if-no-files-found: error
