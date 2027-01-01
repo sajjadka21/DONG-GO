@@ -45,7 +45,7 @@ jobs:
       - name: Configure Capacitor & build Debug APK
         working-directory: web
         run: |
-          npm install --no-save @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          npm install --no-save @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 typescript
           npx cap add android
           npx cap sync android
           cd android
