@@ -50,6 +50,9 @@ import {
   Flame,
   ChevronRight,
   ChevronLeft,
+  UserCircle2,
+  LogOut,
+  RefreshCw,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -726,7 +729,20 @@ const CHALLENGE_TEMPLATES = [
 const CATEGORIES = ['غذا', 'کافه', 'رفت‌وآمد', 'خرید خونه', 'تفریح', 'سفر', 'عمومی'];
 const PIE_COLORS = ['#F97316', '#10B981', '#3B82F6', '#8B5CF6', '#EC4899', '#F59E0B', '#64748B'];
 const DEFAULT_WORKER_URL = (import.meta.env.VITE_WORKER_API_URL || '').trim();
+const API_BASE_URL = DEFAULT_WORKER_URL
+  ? DEFAULT_WORKER_URL.replace(/\/api\/parse-expense\/?$/, '')
+  : 'https://donggo-api.tangi.workers.dev';
+const AUTH_STORAGE_KEY = 'donggo_auth_v1';
 const STORAGE_KEY = 'donggo_tangie_v4';
+
+function loadAuth() {
+  try {
+    const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
 
 function loadInitial(key, fallback) {
   try {
@@ -1057,6 +1073,16 @@ export default function App() {
   const [wrappedSlide, setWrappedSlide] = useState(0);
   const [showMobileMenu, setShowMobileMenu] = useState(false);
 
+  const [authUser, setAuthUser] = useState(() => loadAuth());
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [authMode, setAuthMode] = useState('login');
+  const [authUsername, setAuthUsername] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+  const [authLoading, setAuthLoading] = useState(false);
+  const [authError, setAuthError] = useState('');
+  const [syncStatus, setSyncStatus] = useState('idle');
+  const syncTimerRef = useRef(null);
+
   const [showAddShortcut, setShowAddShortcut] = useState(false);
   const [newScLabel, setNewScLabel] = useState('');
   const [newScAmount, setNewScAmount] = useState('');
@@ -1099,6 +1125,185 @@ export default function App() {
       // Ignore quota errors
     }
   }, [accounts, personalTx, shortcuts, budgets, bills, savingsGoals, groups, contacts, activeGroupId, appPin, appPattern, lockType, privacyMode, themeId, sidebarCollapsed]);
+
+  const getCurrentSnapshot = () => ({
+    accounts,
+    personalTx,
+    shortcuts,
+    budgets,
+    bills,
+    savingsGoals,
+    groups,
+    contacts,
+    activeGroupId,
+    appPin,
+    appPattern,
+    lockType,
+    privacyMode,
+    themeId,
+    sidebarCollapsed,
+  });
+
+  const applyCloudSnapshot = (snap) => {
+    if (!snap || typeof snap !== 'object') return;
+    if (Array.isArray(snap.accounts)) setAccounts(snap.accounts);
+    if (Array.isArray(snap.personalTx)) setPersonalTx(snap.personalTx);
+    if (Array.isArray(snap.shortcuts)) setShortcuts(snap.shortcuts);
+    if (Array.isArray(snap.budgets)) setBudgets(snap.budgets);
+    if (Array.isArray(snap.bills)) setBills(snap.bills);
+    if (Array.isArray(snap.savingsGoals)) setSavingsGoals(snap.savingsGoals);
+    if (Array.isArray(snap.groups)) setGroups(snap.groups);
+    if (Array.isArray(snap.contacts)) setContacts(snap.contacts);
+    if (typeof snap.activeGroupId === 'string') setActiveGroupId(snap.activeGroupId);
+    if (typeof snap.appPin === 'string') setAppPin(snap.appPin);
+    if (typeof snap.appPattern === 'string') setAppPattern(snap.appPattern);
+    if (typeof snap.lockType === 'string') setLockType(snap.lockType);
+    if (typeof snap.privacyMode === 'boolean') setPrivacyMode(snap.privacyMode);
+    if (snap.themeId && THEMES[snap.themeId]) setThemeId(snap.themeId);
+    if (typeof snap.sidebarCollapsed === 'boolean') setSidebarCollapsed(snap.sidebarCollapsed);
+  };
+
+  const syncToCloud = async (tokenOverride, silent = false) => {
+    const token = tokenOverride || authUser?.token;
+    if (!token) return;
+    setSyncStatus('syncing');
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/auth/sync`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ data: getCurrentSnapshot() }),
+      });
+      const json = await res.json();
+      if (res.ok && json?.success) {
+        const nextAuth = { ...(authUser || {}), token, updatedAt: json.updatedAt };
+        setAuthUser((prev) => (prev ? { ...prev, updatedAt: json.updatedAt } : nextAuth));
+        try {
+          localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ ...(loadAuth() || {}), updatedAt: json.updatedAt }));
+        } catch {
+          // ignore
+        }
+        setSyncStatus('synced');
+        if (!silent) showToast('اطلاعات با موفقیت در حساب کاربری ذخیره شد!');
+      } else {
+        setSyncStatus('error');
+        if (!silent) showToast(json?.error || 'خطا در همگام‌سازی ابری.', 'error');
+      }
+    } catch {
+      setSyncStatus('error');
+      if (!silent) showToast('اتصال به سرور برقرار نشد؛ تغییرات روی دستگاه ذخیره است.', 'error');
+    }
+  };
+
+  const restoreFromCloud = async () => {
+    if (!authUser?.token) return;
+    setSyncStatus('syncing');
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/auth/me`, {
+        headers: { Authorization: `Bearer ${authUser.token}` },
+      });
+      const json = await res.json();
+      if (res.ok && json?.success) {
+        if (json.data) {
+          applyCloudSnapshot(json.data);
+          showToast('اطلاعات از حساب کاربری بازیابی شد!');
+        } else {
+          showToast('هنوز داده‌ای در سرور برای این حساب ذخیره نشده است.', 'info');
+        }
+        setSyncStatus('synced');
+      } else {
+        setSyncStatus('error');
+        showToast(json?.error || 'خطا در بازیابی اطلاعات.', 'error');
+      }
+    } catch {
+      setSyncStatus('error');
+      showToast('اتصال به سرور برقرار نشد.', 'error');
+    }
+  };
+
+  const handleAuthSubmit = async (e) => {
+    e?.preventDefault?.();
+    const u = authUsername.trim().toLowerCase();
+    const p = authPassword;
+    if (u.length < 3) {
+      setAuthError('نام کاربری باید حداقل ۳ کاراکتر انگلیسی یا عدد باشد.');
+      return;
+    }
+    if (p.length < 4) {
+      setAuthError('رمز عبور باید حداقل ۴ کاراکتر باشد.');
+      return;
+    }
+    setAuthError('');
+    setAuthLoading(true);
+    try {
+      const endpoint = authMode === 'register' ? '/api/auth/register' : '/api/auth/login';
+      const payload =
+        authMode === 'register'
+          ? { username: u, password: p, data: getCurrentSnapshot() }
+          : { username: u, password: p };
+      const res = await fetch(`${API_BASE_URL}${endpoint}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const json = await res.json();
+      if (!res.ok || !json?.success) {
+        setAuthError(json?.error || 'انجام عملیات ناموفق بود.');
+        setAuthLoading(false);
+        return;
+      }
+      const nextAuth = {
+        username: json.username,
+        token: json.token,
+        updatedAt: json.updatedAt || new Date().toISOString(),
+      };
+      setAuthUser(nextAuth);
+      try {
+        localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(nextAuth));
+      } catch {
+        // ignore
+      }
+      if (authMode === 'login' && json.data) {
+        applyCloudSnapshot(json.data);
+      }
+      setAuthPassword('');
+      setShowAuthModal(false);
+      setSyncStatus('synced');
+      showToast(
+        authMode === 'register'
+          ? `حساب «${json.username}» ساخته و اطلاعات ذخیره شد!`
+          : `خوش آمدید ${json.username}! اطلاعات بازیابی شد.`
+      );
+    } catch {
+      setAuthError('ارتباط با سرور برقرار نشد؛ لطفاً اینترنت را بررسی کنید.');
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const handleLogout = () => {
+    setAuthUser(null);
+    setSyncStatus('idle');
+    try {
+      localStorage.removeItem(AUTH_STORAGE_KEY);
+    } catch {
+      // ignore
+    }
+    showToast('از حساب کاربری خارج شدید.', 'info');
+  };
+
+  useEffect(() => {
+    if (!authUser?.token) return;
+    if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
+    syncTimerRef.current = setTimeout(() => {
+      syncToCloud(authUser.token, true);
+    }, 1800);
+    return () => {
+      if (syncTimerRef.current) clearTimeout(syncTimerRef.current);
+    };
+  }, [accounts, personalTx, shortcuts, budgets, bills, savingsGoals, groups, contacts, activeGroupId, themeId]);
 
   const showToast = (msg, type = 'success') => {
     setToast({ msg, type });
@@ -2036,18 +2241,26 @@ export default function App() {
             </nav>
           </div>
 
-          <div
-            className={`${sidebarCollapsed ? 'p-2 justify-center' : 'p-3 gap-2.5'} rounded-2xl ${theme.subCard} flex items-center`}
-            title="گروه فناوری تانجی"
+          <button
+            type="button"
+            onClick={() => (authUser ? setActiveTab('settings') : setShowAuthModal(true))}
+            className={`${sidebarCollapsed ? 'p-2 justify-center' : 'p-3 gap-2.5'} rounded-2xl ${theme.subCard} w-full flex items-center text-right transition hover:border-orange-400`}
+            title={authUser ? `حساب کاربری: ${authUser.username}` : 'ورود / ساخت حساب کاربری'}
           >
-            <TangieBrandIcon variant={isDark ? 'orange' : 'black'} className="w-8 h-8 shrink-0" />
+            <div className="w-8 h-8 rounded-xl bg-orange-500/15 text-orange-500 flex items-center justify-center shrink-0">
+              <UserCircle2 className="w-5 h-5" />
+            </div>
             {!sidebarCollapsed && (
               <div className="min-w-0">
-                <div className={`text-xs font-black ${theme.textMain} truncate`}>محصولی از تانجی</div>
-                <div className={`text-[10px] ${theme.textMuted} truncate`}>هوش مصنوعی همراه شما</div>
+                <div className={`text-xs font-black ${theme.textMain} truncate`}>
+                  {authUser ? authUser.username : 'ورود / ساخت حساب'}
+                </div>
+                <div className={`text-[10px] ${theme.textMuted} truncate`}>
+                  {authUser ? (syncStatus === 'syncing' ? 'در حال ذخیره...' : 'همگام‌سازی ابری فعال') : 'ذخیره اطلاعات روی حساب'}
+                </div>
               </div>
             )}
-          </div>
+          </button>
         </aside>
 
         <div className="flex-1 flex flex-col min-w-0">
@@ -2682,6 +2895,65 @@ export default function App() {
             {activeTab === 'settings' && (
               <div className="space-y-5">
                 <div className={`${theme.card} p-5 space-y-3`}>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className={`font-extrabold text-sm ${theme.textMain} flex items-center gap-2`}>
+                      <UserCircle2 className="w-4 h-4 text-orange-500" />
+                      <span>پروفایل و همگام‌سازی ابری (نام کاربری و رمز)</span>
+                    </h3>
+                    <span className={`text-[10px] font-black px-2.5 py-0.5 rounded-full ${authUser ? 'bg-emerald-500/15 text-emerald-500' : theme.accentSoft}`}>
+                      {authUser ? `واردشده: ${authUser.username}` : 'حالت محلی'}
+                    </span>
+                  </div>
+                  {authUser ? (
+                    <div className="space-y-3">
+                      <p className={`text-xs ${theme.textMuted}`}>
+                        اطلاعات شما به‌صورت خودکار روی حساب <strong className={theme.textMain}>{authUser.username}</strong> ذخیره می‌شود؛ اگر دستگاه را عوض کنید یا مرورگر را پاک کنید، با همان نام کاربری و رمز عبور همه چیز برمی‌گردد.
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={() => syncToCloud(authUser.token, false)}
+                          disabled={syncStatus === 'syncing'}
+                          className={`${theme.primaryBtn} text-xs font-bold px-4 py-2.5 rounded-xl flex items-center gap-1.5 disabled:opacity-50`}
+                        >
+                          <RefreshCw className={`w-3.5 h-3.5 ${syncStatus === 'syncing' ? 'animate-spin' : ''}`} />
+                          <span>ذخیره ابری الان</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={restoreFromCloud}
+                          className={`${theme.secondaryBtn} text-xs font-bold px-4 py-2.5 rounded-xl flex items-center gap-1.5`}
+                        >
+                          <Cloud className="w-3.5 h-3.5 text-blue-500" />
+                          <span>بازیابی از سرور</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleLogout}
+                          className="bg-rose-500/15 text-rose-500 text-xs font-bold px-4 py-2.5 rounded-xl flex items-center gap-1.5"
+                        >
+                          <LogOut className="w-3.5 h-3.5" />
+                          <span>خروج</span>
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <p className={`text-xs ${theme.textMuted} flex-1 min-w-[200px]`}>
+                        با ساخت حساب رایگان (فقط نام کاربری و رمز عبور)، تمام گروه‌ها، مخاطبین و تراکنش‌هایتان برای همیشه ذخیره می‌شود و روی هر گوشی یا کامپیوتری قابل بازیابی است.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => { setAuthMode('register'); setAuthError(''); setShowAuthModal(true); }}
+                        className={`${theme.primaryBtn} text-xs font-black px-5 py-2.5 rounded-xl`}
+                      >
+                        ورود / ساخت حساب کاربری
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                <div className={`${theme.card} p-5 space-y-3`}>
                   <h3 className={`font-extrabold text-sm ${theme.textMain} flex items-center gap-2`}><Palette className="w-4 h-4 text-orange-500" /><span>استودیوی تم و ظاهر</span></h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                     {Object.values(THEMES).map((t) => (
@@ -3066,6 +3338,74 @@ export default function App() {
               <button onClick={handleConfirmDraft} disabled={draftEntry.mode === 'group' && Math.abs((draftEntry.splits || []).reduce((s, item) => s + (Number(item.shareAmount) || 0), 0) - (draftEntry.totalAmount || 0)) > 1} className={`flex-1 ${theme.primaryBtn} font-bold text-xs py-3 rounded-2xl disabled:opacity-40`}>تایید و ثبت نهایی</button>
             </div>
           </div>
+        </div>
+      )}
+
+      {showAuthModal && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <form onSubmit={handleAuthSubmit} className={`w-full max-w-sm ${theme.card} p-5 space-y-4`}>
+            <div className="flex items-center justify-between">
+              <h3 className="font-black text-sm flex items-center gap-2">
+                <UserCircle2 className="w-5 h-5 text-orange-500" />
+                <span>{authMode === 'register' ? 'ساخت حساب کاربری جدید' : 'ورود به حساب کاربری'}</span>
+              </h3>
+              <button type="button" onClick={() => setShowAuthModal(false)} className={theme.textMuted}><X className="w-5 h-5" /></button>
+            </div>
+
+            <div className={`grid grid-cols-2 p-1 rounded-xl ${theme.subCard} gap-1`}>
+              <button
+                type="button"
+                onClick={() => { setAuthMode('login'); setAuthError(''); }}
+                className={`py-2 rounded-lg text-xs font-bold transition ${authMode === 'login' ? theme.primaryBtn : theme.textMuted}`}
+              >
+                ورود
+              </button>
+              <button
+                type="button"
+                onClick={() => { setAuthMode('register'); setAuthError(''); }}
+                className={`py-2 rounded-lg text-xs font-bold transition ${authMode === 'register' ? theme.primaryBtn : theme.textMuted}`}
+              >
+                ثبت‌نام
+              </button>
+            </div>
+
+            <div className="space-y-2.5">
+              <div>
+                <label className={`text-[11px] font-bold ${theme.textMuted} block mb-1`}>نام کاربری (انگلیسی / عدد)</label>
+                <input
+                  value={authUsername}
+                  onChange={(e) => setAuthUsername(e.target.value.replace(/[^a-zA-Z0-9._-]/g, ''))}
+                  placeholder="مثلاً sajjad"
+                  dir="ltr"
+                  className={`w-full ${theme.input} rounded-xl px-3 py-2.5 text-xs text-left`}
+                />
+              </div>
+              <div>
+                <label className={`text-[11px] font-bold ${theme.textMuted} block mb-1`}>رمز عبور</label>
+                <input
+                  type="password"
+                  value={authPassword}
+                  onChange={(e) => setAuthPassword(e.target.value)}
+                  placeholder="حداقل ۴ کاراکتر"
+                  dir="ltr"
+                  className={`w-full ${theme.input} rounded-xl px-3 py-2.5 text-xs text-left`}
+                />
+              </div>
+            </div>
+
+            {authError && (
+              <div className="p-2.5 rounded-xl bg-rose-500/15 text-rose-500 text-xs font-bold">{authError}</div>
+            )}
+
+            <button
+              type="submit"
+              disabled={authLoading}
+              className={`w-full ${theme.primaryBtn} py-3 rounded-2xl text-xs font-black flex items-center justify-center gap-2 disabled:opacity-50`}
+            >
+              {authLoading && <Loader2 className="w-4 h-4 animate-spin" />}
+              <span>{authMode === 'register' ? 'ساخت حساب و ذخیره ابری' : 'ورود و بازیابی اطلاعات'}</span>
+            </button>
+          </form>
         </div>
       )}
 

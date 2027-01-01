@@ -9,6 +9,9 @@ on:
       - 'desktop/**'
       - '.github/workflows/build-desktop.yml'
 
+permissions:
+  contents: write
+
 jobs:
   build-desktop:
     strategy:
@@ -55,3 +58,14 @@ jobs:
           name: ${{ matrix.artifact_name }}
           path: ${{ matrix.artifact_path }}
           if-no-files-found: error
+
+      - name: Publish direct download to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: دونگ‌گو — آخرین نسخه
+          body: لینک‌های دانلود مستقیم اندروید، ویندوز و لینوکس دونگ‌گو (DONG-GO)
+          files: ${{ matrix.artifact_path }}
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
