@@ -1,0 +1,8 @@
+{
+  "appId": "ai.tangie.donggo",
+  "appName": "دونگ‌گو",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": true
+  }
+}
