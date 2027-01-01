@@ -8,4 +8,4 @@ binding = "AI"
 [[d1_databases]]
 binding = "DB"
 database_name = "donggo-db"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "ca0a257a-73ba-457d-81a6-c8065a023ae9"
