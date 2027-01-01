@@ -15,7 +15,7 @@
     <meta name="author" content="TANGIE | تانجی" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="theme-color" content="#F97316" />
-    <link rel="canonical" href="https://donggo.tangie.ai/" />
+    <link rel="canonical" href="https://dong-go.pages.dev/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/icon-192.png" />
 
@@ -23,13 +23,13 @@
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fa_IR" />
     <meta property="og:site_name" content="دونگ‌گو | DONG-GO" />
-    <meta property="og:url" content="https://donggo.tangie.ai/" />
+    <meta property="og:url" content="https://dong-go.pages.dev/" />
     <meta property="og:title" content="دونگ‌گو | حساب‌کتاب و دونگ هوشمند صوتی فارسی" />
     <meta
       property="og:description"
       content="دونگ‌های سفر و دورهمی را با صدا ثبت کن، کمترین کارت‌به‌کارت را برای تسویه حساب ببین و خرج و دخل شخصی‌ات را حرفه‌ای مدیریت کن."
     />
-    <meta property="og:image" content="https://donggo.tangie.ai/icon-512.png" />
+    <meta property="og:image" content="https://dong-go.pages.dev/icon-512.png" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
@@ -38,7 +38,7 @@
       name="twitter:description"
       content="ثبت صوتی فارسی، ساده‌سازی بدهی‌ها، بودجه‌بندی، قلک پس‌انداز و خروجی اکسل — رایگان و آفلاین."
     />
-    <meta name="twitter:image" content="https://donggo.tangie.ai/icon-512.png" />
+    <meta name="twitter:image" content="https://dong-go.pages.dev/icon-512.png" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -53,7 +53,7 @@
         "@context": "https://schema.org",
         "@type": "WebApplication",
         "name": "دونگ‌گو | DONG-GO",
-        "url": "https://donggo.tangie.ai/",
+        "url": "https://dong-go.pages.dev/",
         "applicationCategory": "FinanceApplication",
         "operatingSystem": "Web, Android, iOS (PWA)",
         "inLanguage": "fa",
@@ -1025,7 +1025,7 @@
           if (!transfers.length) lines.push('✅ همه حساب‌ها صاف است!');
           else transfers.forEach((tr) => lines.push('• ' + tr.from + ' ← ' + tr.to + ': ' + fmt(tr.amount) + ' تومان'));
           lines.push('────────────────────');
-          lines.push('محاسبه رایگان: https://donggo.tangie.ai/');
+          lines.push('محاسبه رایگان: https://dong-go.pages.dev/');
           try {
             await navigator.clipboard.writeText(lines.join('\n'));
             const prev = copyBtn.textContent;

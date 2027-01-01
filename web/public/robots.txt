@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://donggo.tangie.ai/sitemap.xml
+Sitemap: https://dong-go.pages.dev/sitemap.xml
